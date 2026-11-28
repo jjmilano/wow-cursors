@@ -104,6 +104,16 @@ Util para scripts, o para reaplicar el esquema despues de cambiar de tema en Win
 
 **Restaurar Windows** vuelve todo a los cursores por defecto del sistema.
 
+### Distribuir el .exe
+
+```powershell
+pwsh -File tools/package.ps1
+```
+
+Deja `dist/wow-cursors-<version>-win64.zip` con el `.exe` release, la carpeta `assets/`, el README y la
+licencia: eso es lo que se sube a un GitHub Release. Windows va a mostrar *SmartScreen* la primera vez
+(el binario no esta firmado): *Mas informacion -> Ejecutar de todas formas*.
+
 ---
 
 ## Instalar sin la app

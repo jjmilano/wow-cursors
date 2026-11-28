@@ -57,19 +57,6 @@ pub fn clear_scheme() -> std::io::Result<()> {
     Ok(())
 }
 
-pub fn read_current() -> Vec<(String, String)> {
-    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
-    let mut out = Vec::new();
-    if let Ok(key) = hkcu.open_subkey(KEY) {
-        for role in ORDER {
-            if let Ok(v) = key.get_value::<String, _>(role) {
-                out.push((role.to_string(), v));
-            }
-        }
-    }
-    out
-}
-
 /// SystemParametersInfo(SPI_SETCURSORS). En Win11 hay que usar solo SPIF_SENDCHANGE:
 /// con SPIF_UPDATEINIFILE devuelve FALSE (ERROR_INVALID_HANDLE).
 pub fn apply() -> bool {

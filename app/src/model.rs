@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Library {
+    #[allow(dead_code)] // versionado del JSON: se valida al leerlo, no se usa en la UI
     pub version: u32,
     pub name: String,
     pub roles: Vec<RoleDef>,
@@ -15,6 +16,7 @@ pub struct RoleDef {
     pub label: String,
     pub why: String,
     pub default: String,
+    #[allow(dead_code)] // agrupacion del rol: la usa el JSON, la UI agrupa por entrada
     pub group: String,
 }
 
