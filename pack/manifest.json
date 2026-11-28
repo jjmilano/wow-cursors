@@ -1,0 +1,272 @@
+{
+ "name": "WoW Classic Cursors",
+ "version": "1.0.0",
+ "author": "jjmil",
+ "game": "World of Warcraft (Vanilla / Classic Era)",
+ "roles": [
+  {
+   "role": "Arrow",
+   "label": "Normal Select",
+   "file": "wow-normal-select.cur",
+   "frames": 1,
+   "delays": null,
+   "hotspot": [
+    1,
+    1
+   ],
+   "source": "Pointer gauntlet on (WoW, default desde Vanilla)",
+   "why": "Es EL cursor de WoW: el guante. Igual que el pack viejo pero autentico y con hotspot real.",
+   "group": "core"
+  },
+  {
+   "role": "Help",
+   "label": "Help Select",
+   "file": "wow-help.cur",
+   "frames": 1,
+   "delays": null,
+   "hotspot": [
+    0,
+    0
+   ],
+   "source": "Pointer questdone on (el '?' de entrega de mision)",
+   "why": "Windows dibuja '?' para ayuda; en WoW el '?' significa 'anda a entregar/te falta algo'.",
+   "group": "core"
+  },
+  {
+   "role": "AppStarting",
+   "label": "Working in Background",
+   "file": "wow-working.ani",
+   "frames": 12,
+   "delays": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "hotspot": [
+    1,
+    1
+   ],
+   "source": "gauntlet on + anillo dorado generado",
+   "why": "Windows muestra flecha+spinner cuando un programa arranca; el guante lleva 12 frames de orbe girando.",
+   "group": "core"
+  },
+  {
+   "role": "Wait",
+   "label": "Busy",
+   "file": "wow-busy.ani",
+   "frames": 6,
+   "delays": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ],
+   "hotspot": [
+    1,
+    1
+   ],
+   "source": "Pointer gauntlet cast off/on en crossfade",
+   "why": "En WoW el guante se pone azul y brilla mientras casteas = 'estoy ocupado'.",
+   "group": "core"
+  },
+  {
+   "role": "Crosshair",
+   "label": "Precision Select",
+   "file": "wow-crosshair.cur",
+   "frames": 1,
+   "delays": null,
+   "hotspot": [
+    16,
+    16
+   ],
+   "source": "Pointer crosshairs on (Cata 4.0.3a)",
+   "why": "En WoW es el cursor de apuntar al suelo/AoE: circulo dorado + centro rojo.",
+   "group": "core"
+  },
+  {
+   "role": "IBeam",
+   "label": "Text Select",
+   "file": "wow-text.cur",
+   "frames": 1,
+   "delays": null,
+   "hotspot": [
+    16,
+    16
+   ],
+   "source": "generado (paleta WoW)",
+   "why": "WoW no tiene cursor de texto; I-beam dorado con bisel para que combine.",
+   "group": "custom"
+  },
+  {
+   "role": "NWPen",
+   "label": "Handwriting",
+   "file": "wow-pen.cur",
+   "frames": 1,
+   "delays": null,
+   "hotspot": [
+    16,
+    16
+   ],
+   "source": "generado (paleta WoW)",
+   "why": "Solo aparece con lapiz/tableta; mismo I-beam para no inventar arte.",
+   "group": "custom"
+  },
+  {
+   "role": "No",
+   "label": "Unavailable",
+   "file": "wow-unavailable.cur",
+   "frames": 1,
+   "delays": null,
+   "hotspot": [
+    16,
+    16
+   ],
+   "source": "Pointer unknown2 on + barra diagonal",
+   "why": "WoW no tiene cursor de 'prohibido'; uso el anillo de unknown2 con la barra de prohibicion.",
+   "group": "custom"
+  },
+  {
+   "role": "SizeAll",
+   "label": "Move",
+   "file": "wow-move.cur",
+   "frames": 1,
+   "delays": null,
+   "hotspot": [
+    16,
+    16
+   ],
+   "source": "Pointer cursormove on (CursorMove, Vanilla)",
+   "why": "Las 4 flechas de mover: identico al original de WoW.",
+   "group": "size"
+  },
+  {
+   "role": "SizeNS",
+   "label": "Vertical Resize",
+   "file": "wow-size-ns.cur",
+   "frames": 1,
+   "delays": null,
+   "hotspot": [
+    16,
+    16
+   ],
+   "source": "cursormove recortado al eje vertical",
+   "why": "Windows necesita ↕; recorto los brazos horizontales del cursor de mover de WoW.",
+   "group": "size"
+  },
+  {
+   "role": "SizeWE",
+   "label": "Horizontal Resize",
+   "file": "wow-size-we.cur",
+   "frames": 1,
+   "delays": null,
+   "hotspot": [
+    16,
+    16
+   ],
+   "source": "cursormove recortado al eje horizontal",
+   "why": "Idem para ↔.",
+   "group": "size"
+  },
+  {
+   "role": "SizeNWSE",
+   "label": "Diagonal Resize 1",
+   "file": "wow-size-nwse.cur",
+   "frames": 1,
+   "delays": null,
+   "hotspot": [
+    16,
+    16
+   ],
+   "source": "Pointer sizeright on (WoD 6.1.0)",
+   "why": "La flecha ↖↘ autentica de resize de WoW.",
+   "group": "size"
+  },
+  {
+   "role": "SizeNESW",
+   "label": "Diagonal Resize 2",
+   "file": "wow-size-nesw.cur",
+   "frames": 1,
+   "delays": null,
+   "hotspot": [
+    16,
+    16
+   ],
+   "source": "Pointer sizeleft on (WoD 6.1.0)",
+   "why": "La flecha ↗↙ autentica de resize de WoW.",
+   "group": "size"
+  },
+  {
+   "role": "UpArrow",
+   "label": "Alternate Select",
+   "file": "wow-alt.cur",
+   "frames": 1,
+   "delays": null,
+   "hotspot": [
+    6,
+    5
+   ],
+   "source": "Pointer small-openhand on (WoD)",
+   "why": "La mano abierta chica: 'la mano que se abre'.",
+   "group": "core"
+  },
+  {
+   "role": "Hand",
+   "label": "Link Select",
+   "file": "wow-link.ani",
+   "frames": 5,
+   "delays": [
+    140,
+    140,
+    140,
+    140,
+    140
+   ],
+   "hotspot": [
+    3,
+    2
+   ],
+   "source": "Pointer openhand off/on en crossfade",
+   "why": "La manito de WoW. Se abre/ilumina igual que cuando pasas el mouse sobre algo interactivo.",
+   "group": "core"
+  },
+  {
+   "role": "Person",
+   "label": "Person Select",
+   "file": "wow-person.cur",
+   "frames": 1,
+   "delays": null,
+   "hotspot": [
+    0,
+    0
+   ],
+   "source": "Pointer talk on (Vanilla)",
+   "why": "El globo de dialogo = persona/NPC con quien hablar.",
+   "group": "extra"
+  },
+  {
+   "role": "Pin",
+   "label": "Location Select",
+   "file": "wow-pin.cur",
+   "frames": 1,
+   "delays": null,
+   "hotspot": [
+    16,
+    16
+   ],
+   "source": "Pointer Map pin on (SL 9.0.1)",
+   "why": "Pin de mapa para seleccionar ubicacion.",
+   "group": "extra"
+  }
+ ]
+}

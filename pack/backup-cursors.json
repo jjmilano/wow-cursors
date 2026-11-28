@@ -1,0 +1,23 @@
+{
+ "__default__": "Windows Black",
+ "ContactVisualization": 1,
+ "CursorBaseSize": 32,
+ "GestureVisualization": 31,
+ "Scheme Source": 1,
+ "Crosshair": "C:\\Users\\jjmil\\AppData\\Local\\Microsoft\\Windows\\Cursors\\WoW_Cursor_Pack\\flight path.ani",
+ "IBeam": "C:\\Users\\jjmil\\AppData\\Local\\Microsoft\\Windows\\Cursors\\WoW_Cursor_Pack\\Male Nightelf.ani",
+ "AppStarting": "C:\\Users\\jjmil\\AppData\\Local\\Microsoft\\Windows\\Cursors\\WoW_Cursor_Pack\\Working in Background.ani",
+ "Arrow": "C:\\Users\\jjmil\\AppData\\Local\\Microsoft\\Windows\\Cursors\\WoW_Cursor_Pack\\Normal Select.ani",
+ "Hand": "C:\\Users\\jjmil\\AppData\\Local\\Microsoft\\Windows\\Cursors\\WoW_Cursor_Pack\\Link Select.ani",
+ "Help": "C:\\Users\\jjmil\\AppData\\Local\\Microsoft\\Windows\\Cursors\\WoW_Cursor_Pack\\Help Select.ani",
+ "No": "C:\\Users\\jjmil\\AppData\\Local\\Microsoft\\Windows\\Cursors\\WoW_Cursor_Pack\\Unavailable.ani",
+ "NWPen": "C:\\Users\\jjmil\\AppData\\Local\\Microsoft\\Windows\\Cursors\\WoW_Cursor_Pack\\Handwriting.ani",
+ "SizeAll": "C:\\Users\\jjmil\\AppData\\Local\\Microsoft\\Windows\\Cursors\\WoW_Cursor_Pack\\Male Ogre.ani",
+ "SizeNESW": "C:\\Users\\jjmil\\AppData\\Local\\Microsoft\\Windows\\Cursors\\WoW_Cursor_Pack\\Female Nightelf.ani",
+ "SizeNS": "C:\\Users\\jjmil\\AppData\\Local\\Microsoft\\Windows\\Cursors\\WoW_Cursor_Pack\\loot.ani",
+ "SizeNWSE": "C:\\Users\\jjmil\\AppData\\Local\\Microsoft\\Windows\\Cursors\\WoW_Cursor_Pack\\skinning.ani",
+ "SizeWE": "C:\\Users\\jjmil\\AppData\\Local\\Microsoft\\Windows\\Cursors\\WoW_Cursor_Pack\\mail.ani",
+ "UpArrow": "C:\\Users\\jjmil\\AppData\\Local\\Microsoft\\Windows\\Cursors\\WoW_Cursor_Pack\\flight path.ani",
+ "Wait": "C:\\Users\\jjmil\\AppData\\Local\\Microsoft\\Windows\\Cursors\\WoW_Cursor_Pack\\Busy.ani",
+ "CursorCrosshairEnabled": 0
+}

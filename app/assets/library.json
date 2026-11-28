@@ -1,0 +1,954 @@
+{
+ "version": 1,
+ "name": "WoW Cursors",
+ "roles": [
+  {
+   "id": "Arrow",
+   "label": "Normal Select",
+   "why": "Es EL cursor de WoW: el guante. Igual que el pack viejo pero autentico y con hotspot real.",
+   "default": "gauntlet",
+   "group": "core"
+  },
+  {
+   "id": "Help",
+   "label": "Help Select",
+   "why": "Windows dibuja '?' para ayuda; en WoW el '?' significa 'anda a entregar/te falta algo'.",
+   "default": "quest-done",
+   "group": "core"
+  },
+  {
+   "id": "AppStarting",
+   "label": "Working in Background",
+   "why": "Windows muestra flecha+spinner cuando un programa arranca; el guante lleva 12 frames de orbe girando.",
+   "default": "gauntlet-working",
+   "group": "core"
+  },
+  {
+   "id": "Wait",
+   "label": "Busy",
+   "why": "En WoW el guante se pone azul y brilla mientras casteas = 'estoy ocupado'.",
+   "default": "gauntlet-cast",
+   "group": "core"
+  },
+  {
+   "id": "Crosshair",
+   "label": "Precision Select",
+   "why": "En WoW es el cursor de apuntar al suelo/AoE: circulo dorado + centro rojo.",
+   "default": "crosshairs",
+   "group": "core"
+  },
+  {
+   "id": "IBeam",
+   "label": "Text Select",
+   "why": "WoW no tiene cursor de texto; I-beam dorado con bisel para que combine.",
+   "default": "custom-ibeam",
+   "group": "custom"
+  },
+  {
+   "id": "NWPen",
+   "label": "Handwriting",
+   "why": "Solo aparece con lapiz/tableta; mismo I-beam para no inventar arte.",
+   "default": "custom-ibeam",
+   "group": "custom"
+  },
+  {
+   "id": "No",
+   "label": "Unavailable",
+   "why": "WoW no tiene cursor de 'prohibido'; uso el anillo de unknown2 con la barra de prohibicion.",
+   "default": "custom-no",
+   "group": "custom"
+  },
+  {
+   "id": "SizeAll",
+   "label": "Move",
+   "why": "Las 4 flechas de mover: identico al original de WoW.",
+   "default": "cursormove",
+   "group": "size"
+  },
+  {
+   "id": "SizeNS",
+   "label": "Vertical Resize",
+   "why": "Windows necesita ↕; recorto los brazos horizontales del cursor de mover de WoW.",
+   "default": "size-ns",
+   "group": "size"
+  },
+  {
+   "id": "SizeWE",
+   "label": "Horizontal Resize",
+   "why": "Idem para ↔.",
+   "default": "size-we",
+   "group": "size"
+  },
+  {
+   "id": "SizeNWSE",
+   "label": "Diagonal Resize 1",
+   "why": "La flecha ↖↘ autentica de resize de WoW.",
+   "default": "size-right",
+   "group": "size"
+  },
+  {
+   "id": "SizeNESW",
+   "label": "Diagonal Resize 2",
+   "why": "La flecha ↗↙ autentica de resize de WoW.",
+   "default": "size-left",
+   "group": "size"
+  },
+  {
+   "id": "UpArrow",
+   "label": "Alternate Select",
+   "why": "La mano abierta chica: 'la mano que se abre'.",
+   "default": "openhand-small",
+   "group": "core"
+  },
+  {
+   "id": "Hand",
+   "label": "Link Select",
+   "why": "La manito de WoW. Se abre/ilumina igual que cuando pasas el mouse sobre algo interactivo.",
+   "default": "openhand-pulse",
+   "group": "core"
+  },
+  {
+   "id": "Person",
+   "label": "Person Select",
+   "why": "El globo de dialogo = persona/NPC con quien hablar.",
+   "default": "talk",
+   "group": "extra"
+  },
+  {
+   "id": "Pin",
+   "label": "Location Select",
+   "why": "Pin de mapa para seleccionar ubicacion.",
+   "default": "map-pin",
+   "group": "extra"
+  }
+ ],
+ "entries": [
+  {
+   "id": "gauntlet",
+   "label": "Guante de WoW",
+   "desc": "El cursor clasico de WoW desde Vanilla.",
+   "group": "wow",
+   "hotspot": [
+    1,
+    1
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/gauntlet-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "gauntlet-cast",
+   "label": "Guante casteando",
+   "desc": "Glow azul: en WoW aparece mientras casteas una skill.",
+   "group": "wow",
+   "hotspot": [
+    1,
+    1
+   ],
+   "delay": 130,
+   "animated": true,
+   "frames": [
+    "frames/gauntlet-cast-0.png",
+    "frames/gauntlet-cast-1.png",
+    "frames/gauntlet-cast-2.png",
+    "frames/gauntlet-cast-3.png",
+    "frames/gauntlet-cast-4.png",
+    "frames/gauntlet-cast-5.png"
+   ],
+   "nframes": 6
+  },
+  {
+   "id": "gauntlet-working",
+   "label": "Guante trabajando",
+   "desc": "El guante con un anillo de orbes girando: 'trabajando en segundo plano'.",
+   "group": "wow",
+   "hotspot": [
+    1,
+    1
+   ],
+   "delay": 70,
+   "animated": true,
+   "frames": [
+    "frames/gauntlet-working-0.png",
+    "frames/gauntlet-working-1.png",
+    "frames/gauntlet-working-2.png",
+    "frames/gauntlet-working-3.png",
+    "frames/gauntlet-working-4.png",
+    "frames/gauntlet-working-5.png",
+    "frames/gauntlet-working-6.png",
+    "frames/gauntlet-working-7.png",
+    "frames/gauntlet-working-8.png",
+    "frames/gauntlet-working-9.png",
+    "frames/gauntlet-working-10.png",
+    "frames/gauntlet-working-11.png"
+   ],
+   "nframes": 12
+  },
+  {
+   "id": "openhand",
+   "label": "Mano abierta",
+   "desc": "La mano de 'esto se puede clickear' (WotLK).",
+   "group": "wow",
+   "hotspot": [
+    3,
+    2
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/openhand-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "openhand-pulse",
+   "label": "Mano abierta alt",
+   "desc": "La misma mano, con un pulso de brillo como al pasar el mouse por un link.",
+   "group": "wow",
+   "hotspot": [
+    3,
+    2
+   ],
+   "delay": 140,
+   "animated": true,
+   "frames": [
+    "frames/openhand-pulse-0.png",
+    "frames/openhand-pulse-1.png",
+    "frames/openhand-pulse-2.png",
+    "frames/openhand-pulse-3.png",
+    "frames/openhand-pulse-4.png"
+   ],
+   "nframes": 5
+  },
+  {
+   "id": "openhand-glow",
+   "label": "Mano abierta brillante",
+   "desc": "Version glow de la mano abierta.",
+   "group": "wow",
+   "hotspot": [
+    2,
+    1
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/openhand-glow-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "openhand-small",
+   "label": "Mano chica",
+   "desc": "Version chica de la mano abierta (WoD).",
+   "group": "wow",
+   "hotspot": [
+    6,
+    5
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/openhand-small-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "crosshairs",
+   "label": "Mira",
+   "desc": "Anillo dorado: apuntar a un lugar del suelo (Cata).",
+   "group": "wow",
+   "hotspot": [
+    16,
+    16
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/crosshairs-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "cursormove",
+   "label": "Mover",
+   "desc": "Las 4 flechas de mover (Vanilla).",
+   "group": "wow",
+   "hotspot": [
+    16,
+    16
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/cursormove-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "size-we",
+   "label": "Resize horizontal",
+   "desc": "El mismo cursor de 'Mover' recortado al eje horizontal (izquierda/derecha).",
+   "group": "wow",
+   "hotspot": [
+    16,
+    16
+   ],
+   "delay": 0,
+   "animated": false,
+   "frames": [
+    "frames/size-we-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "size-ns",
+   "label": "Resize vertical",
+   "desc": "Las flechas de 'Mover' de WoW recortadas al eje vertical (arriba/abajo).",
+   "group": "wow",
+   "hotspot": [
+    16,
+    16
+   ],
+   "delay": 0,
+   "animated": false,
+   "frames": [
+    "frames/size-ns-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "size-left",
+   "label": "Flecha diagonal 1",
+   "desc": "Flecha de resize ↗↙ (WoD).",
+   "group": "wow",
+   "hotspot": [
+    16,
+    16
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/size-left-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "size-right",
+   "label": "Flecha diagonal 2",
+   "desc": "Flecha de resize ↖↘ (WoD).",
+   "group": "wow",
+   "hotspot": [
+    16,
+    16
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/size-right-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "size-panel",
+   "label": "Panel de resize",
+   "desc": "Cursor de resize con marco biselado.",
+   "group": "wow",
+   "hotspot": [
+    16,
+    16
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/size-panel-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "quest-done",
+   "label": "Signo de pregunta",
+   "desc": "Entregar mision: te falta volver al NPC.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/quest-done-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "quest-start",
+   "label": "Signo de exclamacion",
+   "desc": "Mision nueva disponible.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/quest-start-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "quest-interact",
+   "label": "Interactuar con mision",
+   "desc": "Objeto de mision.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/quest-interact-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "campaign-quest",
+   "label": "Mision de campana",
+   "desc": "Historia principal.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/campaign-quest-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "legendary-quest",
+   "label": "Mision legendaria",
+   "desc": "Mision de legendaria.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/legendary-quest-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "talk",
+   "label": "Globo de dialogo",
+   "desc": "Hablar con un NPC.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/talk-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "mail",
+   "label": "Carta",
+   "desc": "Buzon de correo.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/mail-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "pickup",
+   "label": "Levantar objeto",
+   "desc": "Loot / recoger.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/pickup-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "lootall",
+   "label": "Lootear todo",
+   "desc": "Boton de lootear todo.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/lootall-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "skin",
+   "label": "Desollar",
+   "desc": "Skinning.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/skin-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "mine",
+   "label": "Minar",
+   "desc": "Mineria.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/mine-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "herb",
+   "label": "Herboristeria",
+   "desc": "Recolectar hierbas.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/herb-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "fishing",
+   "label": "Pescar",
+   "desc": "Anzuelo.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/fishing-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "sawblade",
+   "label": "Sierra",
+   "desc": "Sierra de profesion.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/sawblade-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "inspect",
+   "label": "Inspeccionar",
+   "desc": "Lupa: mirar el equipo de otro jugador.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/inspect-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "gear",
+   "label": "Engranaje",
+   "desc": "Interactuar / opciones.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/gear-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "repair",
+   "label": "Reparar",
+   "desc": "Reparar equipo.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/repair-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "flight",
+   "label": "Ruta de vuelo",
+   "desc": "Maestro de vuelo (gryphon).",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/flight-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "hearth",
+   "label": "Piedra de hogar",
+   "desc": "Volver a la taberna.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/hearth-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "buy",
+   "label": "Comprar",
+   "desc": "Tienda.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/buy-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "sell",
+   "label": "Vender",
+   "desc": "Vender items.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/sell-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "bag",
+   "label": "Bolsa",
+   "desc": "Inventario.",
+   "group": "wow",
+   "hotspot": [
+    0,
+    0
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/bag-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "lock",
+   "label": "Candado",
+   "desc": "Cerrado / abrir.",
+   "group": "wow",
+   "hotspot": [
+    16,
+    16
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/lock-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "unknown2",
+   "label": "Disco dorado",
+   "desc": "Cursor generico de WoW.",
+   "group": "wow",
+   "hotspot": [
+    16,
+    16
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/unknown2-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "map-pin",
+   "label": "Pin de mapa",
+   "desc": "Marcar un lugar en el mapa (SL).",
+   "group": "wow",
+   "hotspot": [
+    16,
+    16
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/map-pin-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "custom-ibeam",
+   "label": "I-beam dorado",
+   "desc": "Dibujado a mano en la paleta de WoW (WoW no tiene cursor de texto).",
+   "group": "custom",
+   "hotspot": [
+    16,
+    16
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/custom-ibeam-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "custom-no",
+   "label": "Prohibido",
+   "desc": "Anillo de WoW + barra diagonal (WoW no tiene cursor de prohibido).",
+   "group": "custom",
+   "hotspot": [
+    16,
+    16
+   ],
+   "delay": 120,
+   "animated": false,
+   "frames": [
+    "frames/custom-no-0.png"
+   ],
+   "nframes": 1
+  },
+  {
+   "id": "4u-pointer",
+   "label": "Flecha animada 1 (pulso)",
+   "desc": "Arte de cursors-4u (animado, 32x32).",
+   "group": "4u",
+   "hotspot": [
+    7,
+    2
+   ],
+   "delay": 90,
+   "animated": true,
+   "frames": [
+    "frames/4u-pointer-0.png",
+    "frames/4u-pointer-1.png",
+    "frames/4u-pointer-2.png",
+    "frames/4u-pointer-3.png",
+    "frames/4u-pointer-4.png",
+    "frames/4u-pointer-5.png",
+    "frames/4u-pointer-6.png",
+    "frames/4u-pointer-7.png",
+    "frames/4u-pointer-8.png",
+    "frames/4u-pointer-9.png"
+   ],
+   "nframes": 10
+  },
+  {
+   "id": "4u-wow-pointer-2",
+   "label": "Flecha animada 2 (sutil)",
+   "desc": "Arte de cursors-4u (animado, 32x32).",
+   "group": "4u",
+   "hotspot": [
+    7,
+    2
+   ],
+   "delay": 90,
+   "animated": true,
+   "frames": [
+    "frames/4u-wow-pointer-2-0.png",
+    "frames/4u-wow-pointer-2-1.png",
+    "frames/4u-wow-pointer-2-2.png",
+    "frames/4u-wow-pointer-2-3.png",
+    "frames/4u-wow-pointer-2-4.png"
+   ],
+   "nframes": 5
+  },
+  {
+   "id": "4u-wow-pointer-3",
+   "label": "Flecha animada 3 (orbe cicla color)",
+   "desc": "Arte de cursors-4u (animado, 32x32).",
+   "group": "4u",
+   "hotspot": [
+    7,
+    2
+   ],
+   "delay": 90,
+   "animated": true,
+   "frames": [
+    "frames/4u-wow-pointer-3-0.png",
+    "frames/4u-wow-pointer-3-1.png",
+    "frames/4u-wow-pointer-3-2.png",
+    "frames/4u-wow-pointer-3-3.png",
+    "frames/4u-wow-pointer-3-4.png"
+   ],
+   "nframes": 5
+  },
+  {
+   "id": "4u-wow-pointer-4",
+   "label": "Flecha animada 4 (orbe pulsa)",
+   "desc": "Arte de cursors-4u (animado, 32x32).",
+   "group": "4u",
+   "hotspot": [
+    7,
+    2
+   ],
+   "delay": 90,
+   "animated": true,
+   "frames": [
+    "frames/4u-wow-pointer-4-0.png",
+    "frames/4u-wow-pointer-4-1.png",
+    "frames/4u-wow-pointer-4-2.png",
+    "frames/4u-wow-pointer-4-3.png",
+    "frames/4u-wow-pointer-4-4.png"
+   ],
+   "nframes": 5
+  },
+  {
+   "id": "4u-wow-pointer-5",
+   "label": "Flecha animada 5 (glow)",
+   "desc": "Arte de cursors-4u (animado, 32x32).",
+   "group": "4u",
+   "hotspot": [
+    7,
+    3
+   ],
+   "delay": 90,
+   "animated": true,
+   "frames": [
+    "frames/4u-wow-pointer-5-0.png",
+    "frames/4u-wow-pointer-5-1.png",
+    "frames/4u-wow-pointer-5-2.png",
+    "frames/4u-wow-pointer-5-3.png",
+    "frames/4u-wow-pointer-5-4.png",
+    "frames/4u-wow-pointer-5-5.png",
+    "frames/4u-wow-pointer-5-6.png",
+    "frames/4u-wow-pointer-5-7.png",
+    "frames/4u-wow-pointer-5-8.png",
+    "frames/4u-wow-pointer-5-9.png"
+   ],
+   "nframes": 10
+  },
+  {
+   "id": "4u-wow-pointer-6",
+   "label": "Ojo (Inspect)",
+   "desc": "Arte de cursors-4u (animado, 32x32).",
+   "group": "4u",
+   "hotspot": [
+    14,
+    14
+   ],
+   "delay": 90,
+   "animated": true,
+   "frames": [
+    "frames/4u-wow-pointer-6-0.png",
+    "frames/4u-wow-pointer-6-1.png",
+    "frames/4u-wow-pointer-6-2.png",
+    "frames/4u-wow-pointer-6-3.png",
+    "frames/4u-wow-pointer-6-4.png"
+   ],
+   "nframes": 5
+  },
+  {
+   "id": "4u-wow-pointer-7",
+   "label": "Flecha con chispas",
+   "desc": "Arte de cursors-4u (animado, 32x32).",
+   "group": "4u",
+   "hotspot": [
+    7,
+    3
+   ],
+   "delay": 90,
+   "animated": true,
+   "frames": [
+    "frames/4u-wow-pointer-7-0.png",
+    "frames/4u-wow-pointer-7-1.png",
+    "frames/4u-wow-pointer-7-2.png",
+    "frames/4u-wow-pointer-7-3.png",
+    "frames/4u-wow-pointer-7-4.png",
+    "frames/4u-wow-pointer-7-5.png"
+   ],
+   "nframes": 6
+  }
+ ]
+}

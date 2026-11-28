@@ -1,0 +1,257 @@
+[
+ {
+  "role": "Arrow",
+  "file": "wow-normal-select.cur",
+  "loads": true,
+  "hotspot_windows": [
+   1,
+   1
+  ],
+  "hotspot_manifest": [
+   1,
+   1
+  ],
+  "nframes_file": 1,
+  "frames": 1
+ },
+ {
+  "role": "Help",
+  "file": "wow-help.cur",
+  "loads": true,
+  "hotspot_windows": [
+   0,
+   0
+  ],
+  "hotspot_manifest": [
+   0,
+   0
+  ],
+  "nframes_file": 1,
+  "frames": 1
+ },
+ {
+  "role": "AppStarting",
+  "file": "wow-working.ani",
+  "loads": true,
+  "hotspot_windows": [
+   1,
+   1
+  ],
+  "hotspot_manifest": [
+   1,
+   1
+  ],
+  "nframes_file": 12,
+  "frames": 12
+ },
+ {
+  "role": "Wait",
+  "file": "wow-busy.ani",
+  "loads": true,
+  "hotspot_windows": [
+   1,
+   1
+  ],
+  "hotspot_manifest": [
+   1,
+   1
+  ],
+  "nframes_file": 6,
+  "frames": 6
+ },
+ {
+  "role": "Crosshair",
+  "file": "wow-crosshair.cur",
+  "loads": true,
+  "hotspot_windows": [
+   16,
+   16
+  ],
+  "hotspot_manifest": [
+   16,
+   16
+  ],
+  "nframes_file": 1,
+  "frames": 1
+ },
+ {
+  "role": "IBeam",
+  "file": "wow-text.cur",
+  "loads": true,
+  "hotspot_windows": [
+   16,
+   16
+  ],
+  "hotspot_manifest": [
+   16,
+   16
+  ],
+  "nframes_file": 1,
+  "frames": 1
+ },
+ {
+  "role": "NWPen",
+  "file": "wow-pen.cur",
+  "loads": true,
+  "hotspot_windows": [
+   16,
+   16
+  ],
+  "hotspot_manifest": [
+   16,
+   16
+  ],
+  "nframes_file": 1,
+  "frames": 1
+ },
+ {
+  "role": "No",
+  "file": "wow-unavailable.cur",
+  "loads": true,
+  "hotspot_windows": [
+   16,
+   16
+  ],
+  "hotspot_manifest": [
+   16,
+   16
+  ],
+  "nframes_file": 1,
+  "frames": 1
+ },
+ {
+  "role": "SizeAll",
+  "file": "wow-move.cur",
+  "loads": true,
+  "hotspot_windows": [
+   16,
+   16
+  ],
+  "hotspot_manifest": [
+   16,
+   16
+  ],
+  "nframes_file": 1,
+  "frames": 1
+ },
+ {
+  "role": "SizeNS",
+  "file": "wow-size-ns.cur",
+  "loads": true,
+  "hotspot_windows": [
+   16,
+   16
+  ],
+  "hotspot_manifest": [
+   16,
+   16
+  ],
+  "nframes_file": 1,
+  "frames": 1
+ },
+ {
+  "role": "SizeWE",
+  "file": "wow-size-we.cur",
+  "loads": true,
+  "hotspot_windows": [
+   16,
+   16
+  ],
+  "hotspot_manifest": [
+   16,
+   16
+  ],
+  "nframes_file": 1,
+  "frames": 1
+ },
+ {
+  "role": "SizeNWSE",
+  "file": "wow-size-nwse.cur",
+  "loads": true,
+  "hotspot_windows": [
+   16,
+   16
+  ],
+  "hotspot_manifest": [
+   16,
+   16
+  ],
+  "nframes_file": 1,
+  "frames": 1
+ },
+ {
+  "role": "SizeNESW",
+  "file": "wow-size-nesw.cur",
+  "loads": true,
+  "hotspot_windows": [
+   16,
+   16
+  ],
+  "hotspot_manifest": [
+   16,
+   16
+  ],
+  "nframes_file": 1,
+  "frames": 1
+ },
+ {
+  "role": "UpArrow",
+  "file": "wow-alt.cur",
+  "loads": true,
+  "hotspot_windows": [
+   6,
+   5
+  ],
+  "hotspot_manifest": [
+   6,
+   5
+  ],
+  "nframes_file": 1,
+  "frames": 1
+ },
+ {
+  "role": "Hand",
+  "file": "wow-link.ani",
+  "loads": true,
+  "hotspot_windows": [
+   3,
+   2
+  ],
+  "hotspot_manifest": [
+   3,
+   2
+  ],
+  "nframes_file": 5,
+  "frames": 5
+ },
+ {
+  "role": "Person",
+  "file": "wow-person.cur",
+  "loads": true,
+  "hotspot_windows": [
+   0,
+   0
+  ],
+  "hotspot_manifest": [
+   0,
+   0
+  ],
+  "nframes_file": 1,
+  "frames": 1
+ },
+ {
+  "role": "Pin",
+  "file": "wow-pin.cur",
+  "loads": true,
+  "hotspot_windows": [
+   16,
+   16
+  ],
+  "hotspot_manifest": [
+   16,
+   16
+  ],
+  "nframes_file": 1,
+  "frames": 1
+ }
+]

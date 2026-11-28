@@ -1,0 +1,7 @@
+# Normalize line endings for text, keep binaries untouched.
+* text=auto eol=lf
+*.png binary
+*.cur binary
+*.ani binary
+*.webp binary
+*.reg binary

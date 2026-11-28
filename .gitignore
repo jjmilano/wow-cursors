@@ -1,0 +1,6 @@
+target/
+__pycache__/
+*.pyc
+app/target/
+out/
+report.json

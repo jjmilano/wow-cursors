@@ -1,0 +1,822 @@
+{
+ "Pointer talk on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/8/8d/Pointer_talk_on_32x32.png/revision/latest?cb=20180319034725",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer talk off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/1/1c/Pointer_talk_off_32x32.png/revision/latest?cb=20180319034731",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer bag on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/2/26/Pointer_bag_on_32x32.png/revision/latest?cb=20180319031152",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer bag off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/2/27/Pointer_bag_off_32x32.png/revision/latest?cb=20180319031158",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer gauntlet on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/b/b7/Pointer_gauntlet_on_32x32.png/revision/latest?cb=20180319033711",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer gear on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/4/46/Pointer_gear_on_32x32.png/revision/latest?cb=20180319032925",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer gear off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/c/c6/Pointer_gear_off_32x32.png/revision/latest?cb=20180319032931",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer sword on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/f/f9/Pointer_sword_on_32x32.png/revision/latest?cb=20230513062013",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer sword off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/5/56/Pointer_sword_off_32x32.png/revision/latest?cb=20230513062022",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer mail on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/d/d2/Pointer_mail_on_32x32.png/revision/latest?cb=20180319033212",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer mail off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/b/b0/Pointer_mail_off_32x32.png/revision/latest?cb=20180319033202",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer herb on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/7/78/Pointer_herb_on_32x32.png/revision/latest?cb=20180319032159",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer herb off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/7/7b/Pointer_herb_off_32x32.png/revision/latest?cb=20180319032150",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer skin on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/2/23/Pointer_skin_on_32x32.png/revision/latest?cb=20180319034518",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer skin off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/7/7d/Pointer_skin_off_32x32.png/revision/latest?cb=20180319034525",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer mine on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/d/d6/Pointer_mine_on_32x32.png/revision/latest?cb=20180319033250",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer mine off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/2/23/Pointer_mine_off_32x32.png/revision/latest?cb=20180319033255",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer repair on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/4/43/Pointer_repair_on_32x32.png/revision/latest?cb=20180803144134",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer repair off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/6/63/Pointer_repair_off_32x32.png/revision/latest?cb=20140527205500",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer quest on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/3/30/Pointer_quest_on_32x32.png/revision/latest?cb=20180319033831",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer quest off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/a/af/Pointer_quest_off_32x32.png/revision/latest?cb=20180319033841",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer flight on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/3/35/Pointer_flight_on_32x32.png/revision/latest?cb=20180319034841",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer flight off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/1/1c/Pointer_flight_off_32x32.png/revision/latest?cb=20180319034847",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer hearth on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/5/5e/Pointer_hearth_on_32x32.png/revision/latest?cb=20180319032745",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer hearth off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/9/90/Pointer_hearth_off_32x32.png/revision/latest?cb=20180319032748",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer trainer on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/7/7d/Pointer_trainer_on_32x32.png/revision/latest?cb=20180319035128",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer trainer off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/f/f1/Pointer_trainer_off_32x32.png/revision/latest?cb=20180319035134",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer maploc on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/d/db/Pointer_maploc_on_32x32.png/revision/latest?cb=20180319031607",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer maploc off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/b/ba/Pointer_maploc_off_32x32.png/revision/latest?cb=20180319031628",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer questdone on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/3/3c/Pointer_questdone_on_32x32.png/revision/latest?cb=20180319034035",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer questdone off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/2/26/Pointer_questdone_off_32x32.png/revision/latest?cb=20180319034013",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer mount on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/d/d8/Pointer_mount_on_32x32.png/revision/latest?cb=20180319035415",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer mount off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/e/e7/Pointer_mount_off_32x32.png/revision/latest?cb=20180319035425",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer inspect off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/c/c7/Pointer_inspect_off_32x32.png/revision/latest?cb=20180319032849",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer inspect on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/4/46/Pointer_inspect_on_32x32.png/revision/latest?cb=20180319032843",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer reforge on 32x32 old.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/4/4f/Pointer_reforge_on_32x32_old.png/revision/latest?cb=20180319034207",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer reforge off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/c/c3/Pointer_reforge_off_32x32.png/revision/latest?cb=20180319034213",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer fishing 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/3/3d/Pointer_fishing_32x32.png/revision/latest?cb=20180319032010",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer engineer on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/7/79/Pointer_engineer_on_32x32.png/revision/latest?cb=20180319031745",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer engineer off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/0/01/Pointer_engineer_off_32x32.png/revision/latest?cb=20180319031729",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer fishinghook on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/d/d5/Pointer_fishinghook_on_32x32.png/revision/latest?cb=20180319031819",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer unlock on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/5/51/Pointer_unlock_on_32x32.png/revision/latest?cb=20180319033521",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer unlock off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/c/c5/Pointer_unlock_off_32x32.png/revision/latest?cb=20180319033528",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer lootall on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/2/24/Pointer_lootall_on_32x32.png/revision/latest?cb=20121010231455",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer lootall off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/4/40/Pointer_lootall_off_32x32.png/revision/latest?cb=20121010231552",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer gauntlet cast on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/a/a4/Pointer_gauntlet_cast_on_32x32.png/revision/latest?cb=20121010231638",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer gauntlet cast off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/0/06/Pointer_gauntlet_cast_off_32x32.png/revision/latest?cb=20121010231657",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer repairhammer on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/c/c7/Pointer_repairhammer_on_32x32.png/revision/latest?cb=20121010231739",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer repairhammer off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/b/b8/Pointer_repairhammer_off_32x32.png/revision/latest?cb=20121010231759",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer crosshairs on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/1/11/Pointer_crosshairs_on_32x32.png/revision/latest?cb=20121010231845",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer crosshairs off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/4/4d/Pointer_crosshairs_off_32x32.png/revision/latest?cb=20230513063641",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer voidstorage on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/f/f3/Pointer_voidstorage_on_32x32.png/revision/latest?cb=20121010231918",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer voidstorage off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/3/34/Pointer_voidstorage_off_32x32.png/revision/latest?cb=20121010231931",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer wildpetcapturable on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/a/af/Pointer_wildpetcapturable_on_32x32.png/revision/latest?cb=20121010232013",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer wildpetcapturable off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/5/57/Pointer_wildpetcapturable_off_32x32.png/revision/latest?cb=20121010232029",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer battlemaster on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/b/b8/Pointer_battlemaster_on_32x32.png/revision/latest?cb=20230513063321",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer battlemaster off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/a/ad/Pointer_battlemaster_off_32x32.png/revision/latest?cb=20230513063351",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer skinalliance on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/6/68/Pointer_skinalliance_on_32x32.png/revision/latest?cb=20121010232307",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer skinalliance off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/b/bb/Pointer_skinalliance_off_32x32.png/revision/latest?cb=20121010232323",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer skinhorde on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/9/99/Pointer_skinhorde_on_32x32.png/revision/latest?cb=20121010232405",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer skinhorde off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/b/bd/Pointer_skinhorde_off_32x32.png/revision/latest?cb=20121010232432",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer stablemaster on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/2/2a/Pointer_stablemaster_on_32x32.png/revision/latest?cb=20121010232529",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer stablemaster off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/3/34/Pointer_stablemaster_off_32x32.png/revision/latest?cb=20121010232545",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer transmogify on 32x32 old.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/1/10/Pointer_transmogify_on_32x32_old.png/revision/latest?cb=20121010232623",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer driver on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/9/93/Pointer_driver_on_32x32.png/revision/latest?cb=20121010232735",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer driver off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/8/8a/Pointer_driver_off_32x32.png/revision/latest?cb=20121010232747",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer gunner on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/6/6e/Pointer_gunner_on_32x32.png/revision/latest?cb=20121010232810",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer gunner off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/a/a3/Pointer_gunner_off_32x32.png/revision/latest?cb=20121010232826",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer transmogify off 32x32 old.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/6/6b/Pointer_transmogify_off_32x32_old.png/revision/latest?cb=20121010232843",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer wildpet-legendary on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/d/d8/Pointer_wildpet-legendary_on_32x32.png/revision/latest?cb=20140212185303",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer gauntlet off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/f/f5/Pointer_gauntlet_off_32x32.png/revision/latest?cb=20140525092257",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer fishinghook off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/4/4d/Pointer_fishinghook_off_32x32.png/revision/latest?cb=20140525092314",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer openhand on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/a/a3/Pointer_openhand_on_32x32.png/revision/latest?cb=20140525092414",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer openhand off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/c/c5/Pointer_openhand_off_32x32.png/revision/latest?cb=20140525092435",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer openhandglow on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/0/0b/Pointer_openhandglow_on_32x32.png/revision/latest?cb=20140525092536",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer openhandglow off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/4/4d/Pointer_openhandglow_off_32x32.png/revision/latest?cb=20140525092556",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer item on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/f/f2/Pointer_item_on_32x32.png/revision/latest?cb=20140525092632",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer item off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/f/fa/Pointer_item_off_32x32.png/revision/latest?cb=20140525092648",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer questrepeatable on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/a/ad/Pointer_questrepeatable_on_32x32.png/revision/latest?cb=20140525092715",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer cursormove on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/f/fd/Pointer_cursormove_on_32x32.png/revision/latest?cb=20140525092729",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer thumbsup on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/2/28/Pointer_thumbsup_on_32x32.png/revision/latest?cb=20140525092747",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer sell on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/c/c8/Pointer_sell_on_32x32.png/revision/latest?cb=20140525092850",
+  "w": 30,
+  "h": 30
+ },
+ "Pointer sell off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/1/10/Pointer_sell_off_32x32.png/revision/latest?cb=20140525092907",
+  "w": 30,
+  "h": 30
+ },
+ "Pointer unknown2 off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/4/4e/Pointer_unknown2_off_32x32.png/revision/latest?cb=20140525092934",
+  "w": 31,
+  "h": 31
+ },
+ "Pointer unknown2 on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/8/83/Pointer_unknown2_on_32x32.png/revision/latest?cb=20140525092945",
+  "w": 31,
+  "h": 31
+ },
+ "Pointer Architect off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/6/60/Pointer_Architect_off_32x32.png/revision/latest?cb=20230513054842",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer Architect on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/f/ff/Pointer_Architect_on_32x32.png/revision/latest?cb=20230513054850",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer missions on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/1/10/Pointer_missions_on_32x32.png/revision/latest?cb=20140824152754",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer missions off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/0/0f/Pointer_missions_off_32x32.png/revision/latest?cb=20140824152806",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer sawblade off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/0/06/Pointer_sawblade_off_32x32.png/revision/latest?cb=20140824152834",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer quest interact off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/2/25/Pointer_quest_interact_off_32x32.png/revision/latest?cb=20140824152845",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer sawblade on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/8/80/Pointer_sawblade_on_32x32.png/revision/latest?cb=20140824152857",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer quest interact on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/c/c6/Pointer_quest_interact_on_32x32.png/revision/latest?cb=20140824152907",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer small-openhand on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/b/be/Pointer_small-openhand_on_32x32.png/revision/latest?cb=20230513071513",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer small-openhand off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/a/ac/Pointer_small-openhand_off_32x32.png/revision/latest?cb=20230513071438",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer small-openhandglow off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/e/eb/Pointer_small-openhandglow_off_32x32.png/revision/latest?cb=20140918205534",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer small-openhandglow on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/8/87/Pointer_small-openhandglow_on_32x32.png/revision/latest?cb=20140918205546",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer cursormove off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/2/25/Pointer_cursormove_off_32x32.png/revision/latest?cb=20150226201303",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer worldorders on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/9/9e/Pointer_worldorders_on_32x32.png/revision/latest?cb=20150226201408",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer worldorders off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/5/53/Pointer_worldorders_off_32x32.png/revision/latest?cb=20150226201446",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer thumbsup off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/f/fd/Pointer_thumbsup_off_32x32.png/revision/latest?cb=20150226201729",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer thumbsdown off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/8/8a/Pointer_thumbsdown_off_32x32.png/revision/latest?cb=20150226201929",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer size on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/0/04/Pointer_size_on_32x32.png/revision/latest?cb=20150226201944",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer size off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/7/74/Pointer_size_off_32x32.png/revision/latest?cb=20150226201959",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer sizeleft off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/9/9f/Pointer_sizeleft_off_32x32.png/revision/latest?cb=20150226202011",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer sizeleft on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/1/1d/Pointer_sizeleft_on_32x32.png/revision/latest?cb=20150226202022",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer ArgusTeleporter on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/5/5f/Pointer_ArgusTeleporter_on_32x32.png/revision/latest?cb=20230513054918",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer ArgusTeleporter off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/2/21/Pointer_ArgusTeleporter_off_32x32.png/revision/latest?cb=20230513054926",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer Teleport off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/f/f5/Pointer_Teleport_off_32x32.png/revision/latest?cb=20180319034957",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer Teleport on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/6/61/Pointer_Teleport_on_32x32.png/revision/latest?cb=20180319035002",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer repairold on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/4/42/Pointer_repairold_on_32x32.png/revision/latest?cb=20180321014544",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer repairold off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/f/f4/Pointer_repairold_off_32x32.png/revision/latest?cb=20180321014553",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer Ferry off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/8/87/Pointer_Ferry_off_32x32.png/revision/latest?cb=20180608231553",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer Ferry on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/e/e6/Pointer_Ferry_on_32x32.png/revision/latest?cb=20180608231558",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer sizeright on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/2/2a/Pointer_sizeright_on_32x32.png/revision/latest?cb=20180608233402",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer cash on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/e/e3/Pointer_cash_on_32x32.png/revision/latest?cb=20180630194514",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer cash off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/c/ce/Pointer_cash_off_32x32.png/revision/latest?cb=20180630194519",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer arrow on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/0/0d/Pointer_arrow_on_32x32.png/revision/latest?cb=20180630194524",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer arrow off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/5/58/Pointer_arrow_off_32x32.png/revision/latest?cb=20180630194530",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer gauntlethq off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/5/50/Pointer_gauntlethq_off_32x32.png/revision/latest?cb=20180630194650",
+  "w": 59,
+  "h": 54
+ },
+ "Pointer gauntlethq on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/8/85/Pointer_gauntlethq_on_32x32.png/revision/latest?cb=20180630194652",
+  "w": 59,
+  "h": 54
+ },
+ "Pointer Map pin on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/c/c9/Pointer_Map_pin_on_32x32.png/revision/latest?cb=20200416221941",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer Map pin off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/f/f6/Pointer_Map_pin_off_32x32.png/revision/latest?cb=20200416221948",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer disarmtrap on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/f/f1/Pointer_disarmtrap_on_32x32.png/revision/latest?cb=20210504174835",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer disarmtrap off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/a/a6/Pointer_disarmtrap_off_32x32.png/revision/latest?cb=20210504174840",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer reforge on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/a/a3/Pointer_reforge_on_32x32.png/revision/latest?cb=20220302150859",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer transmogify on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/4/4a/Pointer_transmogify_on_32x32.png/revision/latest?cb=20220302150905",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer transmogify off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/f/fa/Pointer_transmogify_off_32x32.png/revision/latest?cb=20220302150910",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer progenitorflightmaster on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/0/08/Pointer_progenitorflightmaster_on_32x32.png/revision/latest?cb=20221022071108",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer progenitorflightmaster off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/4/42/Pointer_progenitorflightmaster_off_32x32.png/revision/latest?cb=20221022071113",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer bastionteleporter on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/7/79/Pointer_bastionteleporter_on_32x32.png/revision/latest?cb=20230407111906",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer bastionteleporter off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/d/de/Pointer_bastionteleporter_off_32x32.png/revision/latest?cb=20230407111921",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer gauntlet on.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/9/9c/Pointer_gauntlet_on.png/revision/latest?cb=20230512062915",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer gauntlet off.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/c/cc/Pointer_gauntlet_off.png/revision/latest?cb=20230512062919",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer campaignquestdone on.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/1/14/Pointer_campaignquestdone_on.png/revision/latest?cb=20230512063115",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer campaignquestdone off.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/a/a0/Pointer_campaignquestdone_off.png/revision/latest?cb=20230512063119",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer campaignquest on.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/7/7c/Pointer_campaignquest_on.png/revision/latest?cb=20230512063123",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer campaignquest off.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/9/9b/Pointer_campaignquest_off.png/revision/latest?cb=20230512063128",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer item on.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/a/a2/Pointer_item_on.png/revision/latest?cb=20230512063221",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer gauntlet cast on.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/f/ff/Pointer_gauntlet_cast_on.png/revision/latest?cb=20230512063309",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer gauntlet cast off.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/4/44/Pointer_gauntlet_cast_off.png/revision/latest?cb=20230512063313",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer buy on.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/5/5c/Pointer_buy_on.png/revision/latest?cb=20230512063425",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer buy off.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/6/69/Pointer_buy_off.png/revision/latest?cb=20230512063430",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer interact on.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/1/16/Pointer_interact_on.png/revision/latest?cb=20230512063527",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer interact off.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/5/5e/Pointer_interact_off.png/revision/latest?cb=20230512063532",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer trainer on.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/5/50/Pointer_trainer_on.png/revision/latest?cb=20230512063538",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer trainer off.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/5/5b/Pointer_trainer_off.png/revision/latest?cb=20230512063542",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer pickup on.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/d/d3/Pointer_pickup_on.png/revision/latest?cb=20230512063546",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer pickup off.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/6/66/Pointer_pickup_off.png/revision/latest?cb=20230512063551",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer mail on.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/4/4d/Pointer_mail_on.png/revision/latest?cb=20230512063612",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer mail off.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/c/cf/Pointer_mail_off.png/revision/latest?cb=20230512063617",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer lootall on.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/2/26/Pointer_lootall_on.png/revision/latest?cb=20230512063624",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer lootall off.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/8/87/Pointer_lootall_off.png/revision/latest?cb=20230512063629",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer lock on.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/c/c4/Pointer_lock_on.png/revision/latest?cb=20230512063634",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer lock off.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/4/41/Pointer_lock_off.png/revision/latest?cb=20230512063640",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer legendaryquestdone on.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/e/e9/Pointer_legendaryquestdone_on.png/revision/latest?cb=20230512063650",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer legendaryquestdone off.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/f/f5/Pointer_legendaryquestdone_off.png/revision/latest?cb=20230512063654",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer legendaryquest on.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/1/14/Pointer_legendaryquest_on.png/revision/latest?cb=20230512063700",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer legendaryquest off.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/b/bf/Pointer_legendaryquest_off.png/revision/latest?cb=20230512063704",
+  "w": 130,
+  "h": 130
+ },
+ "Pointer buy on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/1/1f/Pointer_buy_on_32x32.png/revision/latest?cb=20230513054203",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer buy off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/e/e8/Pointer_buy_off_32x32.png/revision/latest?cb=20230513054223",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer pickup on 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/e/ee/Pointer_pickup_on_32x32.png/revision/latest?cb=20230513054512",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer pickup off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/d/d6/Pointer_pickup_off_32x32.png/revision/latest?cb=20230513054514",
+  "w": 32,
+  "h": 32
+ },
+ "Pointer wildpet off 32x32.png": {
+  "url": "https://static.wikia.nocookie.net/wowpedia/images/6/64/Pointer_wildpet_off_32x32.png/revision/latest?cb=20230513073352",
+  "w": 32,
+  "h": 32
+ }
+}
