@@ -66,7 +66,15 @@ del dedo, la manito en el nudillo, los glifos arriba a la izquierda, los de resi
 
 Escritorio nativo con **egui/eframe** (sin Electron, sin web). Lista los 17 roles a la izquierda con
 preview animado y hotspot; a la derecha, la libreria completa (**48 cursores**) filtrable por busqueda
-y grupo. Al elegir, se guarda la asignacion y el boton **Aplicar** hace todo de una:
+y grupo.
+
+Arriba de la grilla, la app sugiere **"Recomendados para este rol"**: los cursores que tienen sentido
+para lo que ese rol hace de verdad (el guante para apuntar, la manito abierta para Toque/Agarrar, el
+disco del *busy* para esperar, las flechas de movimiento para `SizeAll`, el ojo para inspeccionar...).
+Son **46 sugerencias** repartidas en los 17 roles, elegidas a mano y editables en el JSON; el resto de
+la libreria queda igual de disponible, con un rombito dorado marcando cuales son recomendados.
+
+Al elegir, se guarda la asignacion y el boton **Aplicar** hace todo de una:
 
 1. escribe los `.cur` / `.ani` en `%LOCALAPPDATA%\Microsoft\Windows\Cursors\WoWCursors\`
 2. actualiza `HKCU\Control Panel\Cursors` (los 17 valores) y registra el esquema en *Schemes*
@@ -160,11 +168,13 @@ python tools/make_assets.py     # base: Wowpedia + cursors-4u + arte dibujado (B
 python tools/add_working.py     # el spinner del "Working in Background"
 python tools/add_sizes.py       # los dos cursores de resize derivados de CursorMove
 python tools/fix_hand.py        # el pulso de brillo de "la manito"
+python tools/add_recs.py        # los recomendados por rol (campo recs del library.json)
 python tools/mkdocs.py          # el banner y el GIF de este README
 ```
 
-Ojo: `make_assets.py` vacia `app/assets/frames/` al empezar, por eso los tres scripts de arriba van
-**despues** (agregan entradas ya renderizadas).
+Ojo: `make_assets.py` vacia `app/assets/frames/` al empezar, por eso los cuatro scripts de arriba van
+**despues** (agregan entradas ya renderizadas). Los recomendados viven en `add_recs.py`, en una tabla
+rol -> cursores: para cambiar una sugerencia se edita ahi y se vuelve a correr, sin tocar Rust.
 
 ## Creditos y licencia
 

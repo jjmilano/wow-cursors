@@ -16,6 +16,9 @@ pub struct RoleDef {
     pub label: String,
     pub why: String,
     pub default: String,
+    /// Cursores recomendados para este rol, en orden (el primero suele ser el default).
+    #[serde(default)]
+    pub recs: Vec<String>,
     #[allow(dead_code)] // agrupacion del rol: la usa el JSON, la UI agrupa por entrada
     pub group: String,
 }

@@ -1,10 +1,10 @@
 [package]
 name = "wow-cursors"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 description = "WoW Cursors - elegí, previsualizá y aplicá cursores de World of Warcraft en Windows"
 license = "MIT"
-repository = "https://github.com/TU-USUARIO/wow-cursors"
+repository = "https://github.com/jjmilano/wow-cursors"
 
 [dependencies]
 eframe = "0.37"

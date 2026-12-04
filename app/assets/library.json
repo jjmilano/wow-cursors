@@ -7,6 +7,13 @@
    "label": "Normal Select",
    "why": "Es EL cursor de WoW: el guante. Igual que el pack viejo pero autentico y con hotspot real.",
    "default": "gauntlet",
+   "recs": [
+    "gauntlet",
+    "4u-pointer",
+    "4u-wow-pointer-2",
+    "4u-wow-pointer-5",
+    "4u-wow-pointer-7"
+   ],
    "group": "core"
   },
   {
@@ -14,6 +21,13 @@
    "label": "Help Select",
    "why": "Windows dibuja '?' para ayuda; en WoW el '?' significa 'anda a entregar/te falta algo'.",
    "default": "quest-done",
+   "recs": [
+    "quest-done",
+    "quest-start",
+    "quest-interact",
+    "campaign-quest",
+    "legendary-quest"
+   ],
    "group": "core"
   },
   {
@@ -21,6 +35,11 @@
    "label": "Working in Background",
    "why": "Windows muestra flecha+spinner cuando un programa arranca; el guante lleva 12 frames de orbe girando.",
    "default": "gauntlet-working",
+   "recs": [
+    "gauntlet-working",
+    "gauntlet",
+    "4u-pointer"
+   ],
    "group": "core"
   },
   {
@@ -28,6 +47,11 @@
    "label": "Busy",
    "why": "En WoW el guante se pone azul y brilla mientras casteas = 'estoy ocupado'.",
    "default": "gauntlet-cast",
+   "recs": [
+    "gauntlet-cast",
+    "4u-wow-pointer-4",
+    "gauntlet"
+   ],
    "group": "core"
   },
   {
@@ -35,6 +59,10 @@
    "label": "Precision Select",
    "why": "En WoW es el cursor de apuntar al suelo/AoE: circulo dorado + centro rojo.",
    "default": "crosshairs",
+   "recs": [
+    "crosshairs",
+    "unknown2"
+   ],
    "group": "core"
   },
   {
@@ -42,6 +70,9 @@
    "label": "Text Select",
    "why": "WoW no tiene cursor de texto; I-beam dorado con bisel para que combine.",
    "default": "custom-ibeam",
+   "recs": [
+    "custom-ibeam"
+   ],
    "group": "custom"
   },
   {
@@ -49,6 +80,9 @@
    "label": "Handwriting",
    "why": "Solo aparece con lapiz/tableta; mismo I-beam para no inventar arte.",
    "default": "custom-ibeam",
+   "recs": [
+    "custom-ibeam"
+   ],
    "group": "custom"
   },
   {
@@ -56,6 +90,9 @@
    "label": "Unavailable",
    "why": "WoW no tiene cursor de 'prohibido'; uso el anillo de unknown2 con la barra de prohibicion.",
    "default": "custom-no",
+   "recs": [
+    "custom-no"
+   ],
    "group": "custom"
   },
   {
@@ -63,6 +100,10 @@
    "label": "Move",
    "why": "Las 4 flechas de mover: identico al original de WoW.",
    "default": "cursormove",
+   "recs": [
+    "cursormove",
+    "size-panel"
+   ],
    "group": "size"
   },
   {
@@ -70,6 +111,10 @@
    "label": "Vertical Resize",
    "why": "Windows necesita ↕; recorto los brazos horizontales del cursor de mover de WoW.",
    "default": "size-ns",
+   "recs": [
+    "size-ns",
+    "cursormove"
+   ],
    "group": "size"
   },
   {
@@ -77,6 +122,10 @@
    "label": "Horizontal Resize",
    "why": "Idem para ↔.",
    "default": "size-we",
+   "recs": [
+    "size-we",
+    "cursormove"
+   ],
    "group": "size"
   },
   {
@@ -84,6 +133,11 @@
    "label": "Diagonal Resize 1",
    "why": "La flecha ↖↘ autentica de resize de WoW.",
    "default": "size-right",
+   "recs": [
+    "size-right",
+    "size-left",
+    "size-panel"
+   ],
    "group": "size"
   },
   {
@@ -91,6 +145,11 @@
    "label": "Diagonal Resize 2",
    "why": "La flecha ↗↙ autentica de resize de WoW.",
    "default": "size-left",
+   "recs": [
+    "size-left",
+    "size-right",
+    "size-panel"
+   ],
    "group": "size"
   },
   {
@@ -98,6 +157,12 @@
    "label": "Alternate Select",
    "why": "La mano abierta chica: 'la mano que se abre'.",
    "default": "openhand-small",
+   "recs": [
+    "openhand-small",
+    "openhand",
+    "openhand-glow",
+    "openhand-pulse"
+   ],
    "group": "core"
   },
   {
@@ -105,6 +170,12 @@
    "label": "Link Select",
    "why": "La manito de WoW. Se abre/ilumina igual que cuando pasas el mouse sobre algo interactivo.",
    "default": "openhand-pulse",
+   "recs": [
+    "openhand-pulse",
+    "openhand",
+    "openhand-glow",
+    "openhand-small"
+   ],
    "group": "core"
   },
   {
@@ -112,6 +183,11 @@
    "label": "Person Select",
    "why": "El globo de dialogo = persona/NPC con quien hablar.",
    "default": "talk",
+   "recs": [
+    "talk",
+    "inspect",
+    "gear"
+   ],
    "group": "extra"
   },
   {
@@ -119,6 +195,10 @@
    "label": "Location Select",
    "why": "Pin de mapa para seleccionar ubicacion.",
    "default": "map-pin",
+   "recs": [
+    "map-pin",
+    "crosshairs"
+   ],
    "group": "extra"
   }
  ],

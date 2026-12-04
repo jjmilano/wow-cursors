@@ -309,6 +309,50 @@ impl App {
         });
     }
 
+    /// Dibuja un cursor de la libreria. Devuelve true si lo clickearon.
+    fn tile(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, e: &Entry, current: &str, rec: bool) -> bool {
+        let tile = Vec2::new(104.0, 118.0);
+        let (rect, resp) = ui.allocate_exact_size(tile, Sense::click());
+        let is_cur = e.id == current;
+        let bg = if is_cur { PANEL_HI } else if resp.hovered() { Color32::from_rgb(42, 39, 34) } else { PANEL };
+        ui.painter().rect_filled(rect, CornerRadius::same(8), bg);
+        if is_cur {
+            ui.painter().rect_stroke(rect, CornerRadius::same(8), Stroke::new(2.0, GOLD), egui::StrokeKind::Inside);
+        } else if rec {
+            ui.painter().rect_stroke(rect, CornerRadius::same(8), Stroke::new(1.0, GOLD_DIM), egui::StrokeKind::Inside);
+        }
+        let pv = Rect::from_center_size(rect.center() - Vec2::new(0.0, 22.0), Vec2::new(64.0, 64.0));
+        ui.painter().rect_filled(pv.expand(4.0), CornerRadius::same(6), Color32::from_rgb(60, 58, 52));
+        if let Some(h) = self.tex_frame(ctx, &e.id) {
+            ui.painter().image(h.id(), pv, UV, Color32::WHITE);
+        }
+        let hx = e.hotspot[0].clamp(0, 31) as f32;
+        let hy = e.hotspot[1].clamp(0, 31) as f32;
+        let hp = pv.min + Vec2::new((hx + 0.5) * pv.width() / 32.0, (hy + 0.5) * pv.height() / 32.0);
+        let red = Color32::from_rgb(230, 60, 60);
+        ui.painter().line_segment([hp - Vec2::new(4.0, 0.0), hp + Vec2::new(4.0, 0.0)], Stroke::new(1.0, red));
+        ui.painter().line_segment([hp - Vec2::new(0.0, 4.0), hp + Vec2::new(0.0, 4.0)], Stroke::new(1.0, red));
+
+        let galley = ui.painter().layout(e.label.clone(), FontId::proportional(11.0), TEXT, tile.x - 12.0);
+        let gpos = egui::pos2(rect.center().x - galley.size().x / 2.0, rect.max.y - 30.0);
+        ui.painter().galley(gpos, galley, TEXT);
+        if e.animated {
+            ui.painter().text(rect.max - Vec2::new(8.0, 6.0), Align2::RIGHT_BOTTOM, format!("{}f", e.nframes), FontId::proportional(9.5), GOLD_DIM);
+        }
+        if rec {
+            // rombito dorado: este cursor esta recomendado para el rol elegido
+            let c = rect.min + Vec2::new(13.0, 13.0);
+            ui.painter().add(egui::Shape::convex_polygon(
+                vec![c + Vec2::new(0.0, -4.5), c + Vec2::new(4.5, 0.0), c + Vec2::new(0.0, 4.5), c + Vec2::new(-4.5, 0.0)],
+                GOLD,
+                Stroke::NONE,
+            ));
+        }
+        let clicked = resp.clicked();
+        resp.on_hover_text(format!("{}\n\n{}", e.desc, e.id));
+        clicked
+    }
+
     fn picker(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         let role = match self.lib.roles.get(self.sel_role) { Some(r) => r.clone(), None => return };
         ui.add_space(8.0);
@@ -351,43 +395,41 @@ impl App {
         let current_id = self.cfg.assign.get(&role.id).cloned().unwrap_or_default();
         let mut pick: Option<String> = None;
 
+        let recs: Vec<Entry> = role.recs.iter()
+            .filter_map(|id| assets::find(&self.lib, id).cloned())
+            .collect();
+        let rec_ids: Vec<String> = recs.iter().map(|e| e.id.clone()).collect();
+
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             ui.add_space(4.0);
-            let tile = Vec2::new(104.0, 118.0);
-            let per_row = ((ui.available_width() - 20.0) / (tile.x + 8.0)).floor().max(1.0) as usize;
-            let mut col = 0usize;
+            if !recs.is_empty() {
+                ui.horizontal(|ui| {
+                    ui.add_space(10.0);
+                    ui.label(egui::RichText::new("Recomendados para este rol").size(13.5).color(GOLD).strong());
+                    ui.add_space(6.0);
+                    ui.label(egui::RichText::new(format!("{} cursores que le quedan bien", recs.len())).size(11.0).color(TEXT_DIM));
+                });
+                ui.add_space(2.0);
+                ui.horizontal_wrapped(|ui| {
+                    ui.add_space(10.0);
+                    for e in &recs {
+                        if self.tile(ui, ctx, e, &current_id, true) { pick = Some(e.id.clone()); }
+                    }
+                });
+                ui.add_space(10.0);
+                ui.horizontal(|ui| {
+                    ui.add_space(10.0);
+                    ui.label(egui::RichText::new(format!("Todos los cursores ({})", items.len())).size(12.5).color(TEXT_DIM).strong());
+                    ui.add_space(6.0);
+                    ui.label(egui::RichText::new("el rombito dorado marca los recomendados").size(10.5).color(Color32::from_rgb(110, 104, 94)));
+                });
+                ui.add_space(2.0);
+            }
             ui.horizontal_wrapped(|ui| {
                 ui.add_space(10.0);
                 for e in &items {
-                    if col == per_row { col = 0; }
-                    let (rect, resp) = ui.allocate_exact_size(tile, Sense::click());
-                    let is_cur = e.id == current_id;
-                    let bg = if is_cur { PANEL_HI } else if resp.hovered() { Color32::from_rgb(42, 39, 34) } else { PANEL };
-                    ui.painter().rect_filled(rect, CornerRadius::same(8), bg);
-                    if is_cur {
-                        ui.painter().rect_stroke(rect, CornerRadius::same(8), Stroke::new(2.0, GOLD), egui::StrokeKind::Inside);
-                    }
-                    let pv = Rect::from_center_size(rect.center() - Vec2::new(0.0, 22.0), Vec2::new(64.0, 64.0));
-                    ui.painter().rect_filled(pv.expand(4.0), CornerRadius::same(6), Color32::from_rgb(60, 58, 52));
-                    if let Some(h) = self.tex_frame(ctx, &e.id) {
-                        ui.painter().image(h.id(), pv, UV, Color32::WHITE);
-                    }
-                    let hx = e.hotspot[0].clamp(0, 31) as f32;
-                    let hy = e.hotspot[1].clamp(0, 31) as f32;
-                    let hp = pv.min + Vec2::new((hx + 0.5) * pv.width() / 32.0, (hy + 0.5) * pv.height() / 32.0);
-                    let red = Color32::from_rgb(230, 60, 60);
-                    ui.painter().line_segment([hp - Vec2::new(4.0, 0.0), hp + Vec2::new(4.0, 0.0)], Stroke::new(1.0, red));
-                    ui.painter().line_segment([hp - Vec2::new(0.0, 4.0), hp + Vec2::new(0.0, 4.0)], Stroke::new(1.0, red));
-
-                    let galley = ui.painter().layout(e.label.clone(), FontId::proportional(11.0), TEXT, tile.x - 12.0);
-                    let gpos = egui::pos2(rect.center().x - galley.size().x / 2.0, rect.max.y - 30.0);
-                    ui.painter().galley(gpos, galley, TEXT);
-                    if e.animated {
-                        ui.painter().text(rect.max - Vec2::new(8.0, 6.0), Align2::RIGHT_BOTTOM, format!("{}f", e.nframes), FontId::proportional(9.5), GOLD_DIM);
-                    }
-                    if resp.clicked() { pick = Some(e.id.clone()); }
-                    resp.on_hover_text(format!("{}\n\n{}", e.desc, e.id));
-                    col += 1;
+                    let rec = rec_ids.iter().any(|r| r == &e.id);
+                    if self.tile(ui, ctx, e, &current_id, rec) { pick = Some(e.id.clone()); }
                 }
             });
             ui.add_space(10.0);
