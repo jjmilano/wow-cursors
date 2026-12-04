@@ -4,4 +4,8 @@
 *.cur binary
 *.ani binary
 *.webp binary
+*.gif binary
+*.jpg binary
+*.ico binary
+*.exe binary
 *.reg binary
