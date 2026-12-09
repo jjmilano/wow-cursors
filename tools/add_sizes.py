@@ -1,8 +1,9 @@
 import sys, os, json
-sys.path.insert(0, r"C:\Users\jjmil\Documents\Trainers\wow-cursors\tools")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from curlib import art, mask_keep
 
-BASE = r"C:\Users\jjmil\Documents\Trainers\wow-cursors"
+BASE = str(Path(__file__).resolve().parent.parent)
 LIB = os.path.join(BASE, "app", "assets", "library.json")
 FDIR = os.path.join(BASE, "app", "assets", "frames")
 

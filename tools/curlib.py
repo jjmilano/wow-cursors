@@ -1,8 +1,9 @@
 
 import os, json, struct, hashlib, math
+from pathlib import Path
 from PIL import Image, ImageDraw
 
-BASE = r"C:\Users\jjmil\Documents\Trainers\wow-cursors"
+BASE = str(Path(__file__).resolve().parent.parent)
 PNG  = os.path.join(BASE, "png")
 OUT  = os.path.join(BASE, "out")
 PV   = os.path.join(BASE, "preview")

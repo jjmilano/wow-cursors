@@ -1,6 +1,6 @@
 [package]
 name = "wow-cursors"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2021"
 description = "WoW Cursors - elegí, previsualizá y aplicá cursores de World of Warcraft en Windows"
 license = "MIT"
@@ -11,11 +11,16 @@ eframe = "0.37"
 image = { version = "0.25", default-features = false, features = ["png"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+include_dir = "0.7"
 winreg = "0.55"
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
+    "Win32_System_Console",
     "Win32_UI_WindowsAndMessaging",
 ] }
+
+[build-dependencies]
+winresource = "0.1"
 
 [profile.release]
 opt-level = "z"

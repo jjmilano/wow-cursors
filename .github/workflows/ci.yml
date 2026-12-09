@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build y tests (Windows x64)
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Toolchain Rust (stable + rustfmt)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Cache de Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app
+
+      - name: Formato (cargo fmt --check)
+        run: cargo fmt --manifest-path app/Cargo.toml --check
+
+      - name: Tests (cargo test)
+        run: cargo test --manifest-path app/Cargo.toml
+
+      - name: Build release
+        run: cargo build --release --manifest-path app/Cargo.toml
+
+      - name: Subir exe release
+        uses: actions/upload-artifact@v4
+        with:
+          name: wow-cursors-win64
+          path: app/target/release/wow-cursors.exe
+          if-no-files-found: error

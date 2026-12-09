@@ -1,6 +1,7 @@
 
 import sys, os, json, shutil
-sys.path.insert(0, r"C:\Users\jjmil\Documents\Trainers\wow-cursors\tools")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from curlib import *
 
 import base64, io, re
@@ -15,7 +16,7 @@ def parse_css(path):
     return frames, hotspot
 
 
-BASE = r"C:\Users\jjmil\Documents\Trainers\wow-cursors"
+BASE = str(Path(__file__).resolve().parent.parent)
 CSS  = os.path.join(BASE, "css")
 APP  = os.path.join(BASE, "app")
 FR   = os.path.join(APP, "assets", "frames")

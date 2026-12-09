@@ -6,8 +6,9 @@ Uso:
 """
 import sys, os, json, shutil, ctypes, ctypes.wintypes as wt
 import winreg
+from pathlib import Path
 
-BASE = r"C:\Users\jjmil\Documents\Trainers\wow-cursors"
+BASE = str(Path(__file__).resolve().parent.parent)
 PACK = os.path.join(BASE, "pack")
 KEY = r"Control Panel\Cursors"
 SCHEMES_KEY = r"Control Panel\Cursors\Schemes"

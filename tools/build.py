@@ -1,6 +1,7 @@
 
 import sys, os, json, hashlib, math
-sys.path.insert(0, r"C:\Users\jjmil\Documents\Trainers\wow-cursors\tools")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from curlib import *
 
 from PIL import ImageFont

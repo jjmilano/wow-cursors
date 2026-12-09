@@ -5,3 +5,12 @@ app/target/
 out/
 report.json
 dist/
+
+# Logs y salidas temporales de compilacion/empaquetado
+check.log
+*.log
+tools/_*
+
+# Artefactos de trabajo del rediseño de UI (mockups, capturas, research)
+preview/ui/
+tools/archive/
