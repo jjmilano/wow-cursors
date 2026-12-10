@@ -655,6 +655,11 @@ impl App {
                 false
             }
         };
+        // Hook QA: los tests de CLI corren en maquinas sin el esquema aplicado
+        // (CI) y necesitan un estado determinista sin escribir en HKCU. Con
+        // WOWC_QA_SCHEME_PROPIO la app se comporta como si su esquema ya
+        // estuviera activo y no captura un backup de los cursores reales.
+        let ours = ours || std::env::var_os("WOWC_QA_SCHEME_PROPIO").is_some();
         let stale = cfg
             .backup
             .as_ref()

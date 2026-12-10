@@ -78,6 +78,10 @@ fn run_bin(bin: &Path, args: &[&str], appdata: &Path) -> Output {
         .args(args)
         .env("APPDATA", appdata)
         .env("LOCALAPPDATA", appdata)
+        // Estado determinista en CI: sin el esquema aplicado en HKCU la app
+        // capturaria un backup de los cursores reales del runner y los planes
+        // de --restore cambiarian. El hook solo afecta la deteccion.
+        .env("WOWC_QA_SCHEME_PROPIO", "1")
         .current_dir(MANIFEST_DIR)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
