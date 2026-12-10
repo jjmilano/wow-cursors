@@ -82,7 +82,7 @@ jobs:
           }
           if (-not $manifest) { throw "no pude leer [package] version de app/Cargo.toml" }
           if ($manifest -ne $expected) {
-              throw "app/Cargo.toml dice $manifest pero el tag es $tag: bumpeá la version antes de taggear"
+              throw "app/Cargo.toml dice $manifest pero el tag es ${tag}: bumpeá la version antes de taggear"
           }
 
           git fetch --no-tags origin main
