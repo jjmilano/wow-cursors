@@ -1,10 +1,10 @@
 name: CI
 
-# Gate obligatorio para cada push/PR a main.
+# Gate obligatorio para cada push/PR a main y para los tags de release.
 #
 # Compila y testea en Windows x64 (MSVC) con la toolchain fija de
-# rust-toolchain.toml. El exe que se publica como artifact sale de este job,
-# no del build GNU que se usa en desarrollo.
+# rust-toolchain.toml, corre el exe release una vez (smoke test de la CLI) y
+# audita dependencias/licencias con cargo-deny en un job aparte.
 on:
   push:
     branches: [main]
@@ -33,28 +33,57 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       # La action lee rust-toolchain.toml (version + components: rustfmt, clippy).
-      # El cache lo maneja el paso siguiente, con key por Cargo.lock.
+      # El cache lo maneja el paso siguiente, con key por Cargo.lock y toolchain.
       - name: Toolchain Rust (desde rust-toolchain.toml)
-        uses: actions-rust-lang/setup-rust-toolchain@v2
+        uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
         with:
           cache: false
           # El gate de warnings es clippy con -D warnings; build/tests solo avisan.
           build-warnings: warn
 
       - name: Cache de Cargo y target
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             app/target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('app/Cargo.lock') }}
+          # La key incluye rust-toolchain.toml: si cambia la toolchain (o el MSRV)
+          # se invalida el cache de target en vez de reusar artefactos de otra versión.
+          key: ${{ runner.os }}-cargo-${{ hashFiles('app/Cargo.lock', 'rust-toolchain.toml') }}
           restore-keys: |
             ${{ runner.os }}-cargo-
+
+      # El MSRV del manifest tiene que ser la misma versión que compila CI: si no,
+      # el manifest miente sobre lo que se testea (be-quality CI-9).
+      - name: Coherencia toolchain/MSRV
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          $toolchain = $null
+          foreach ($line in (Get-Content -LiteralPath "rust-toolchain.toml")) {
+              if ($line -match '^\s*channel\s*=\s*"([^"]+)"') { $toolchain = $matches[1]; break }
+          }
+          if (-not $toolchain) { throw "no pude leer el channel de [toolchain] en rust-toolchain.toml" }
+
+          $inPackage = $false
+          $msrv = $null
+          foreach ($line in (Get-Content -LiteralPath "app/Cargo.toml")) {
+              $trim = $line.Trim()
+              if ($trim -match '^\[([^\]]+)\]$') { $inPackage = ($matches[1].Trim() -eq "package"); continue }
+              if ($inPackage -and $trim -match '^rust-version\s*=\s*"([^"]+)"') { $msrv = $matches[1]; break }
+          }
+          if (-not $msrv) { throw "no pude leer rust-version de la seccion [package] de app/Cargo.toml" }
+
+          Write-Host "toolchain: $toolchain / rust-version: $msrv"
+          if ($toolchain -ne $msrv) {
+              throw "rust-version ($msrv) no coincide con la toolchain fija ($toolchain): actualizá app/Cargo.toml o rust-toolchain.toml"
+          }
 
       - name: Formato (cargo fmt --all --check)
         run: cargo fmt --all --manifest-path app/Cargo.toml --check
@@ -62,17 +91,77 @@ jobs:
       - name: Lints (cargo clippy -D warnings)
         run: cargo clippy --manifest-path app/Cargo.toml --all-targets --locked -- -D warnings
 
-      - name: Tests (cargo test)
-        run: cargo test --manifest-path app/Cargo.toml --locked
+      - name: Tests (cargo test, todos los targets)
+        run: cargo test --manifest-path app/Cargo.toml --all-targets --locked
 
       - name: Build release
         run: cargo build --manifest-path app/Cargo.toml --release --locked
 
+      # El exe release no se ejecutaba nunca en CI (los tests usan el binario
+      # debug). Lo corremos con un perfil temporal: APPDATA/LOCALAPPDATA limpios,
+      # sin tocar el perfil del runner ni depender de config previa.
+      - name: Smoke test del exe release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exe = (Resolve-Path -LiteralPath "app\target\release\wow-cursors.exe").Path
+          $tmp = Join-Path $env:RUNNER_TEMP "smoke"
+          if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
+          $profileDir = Join-Path $tmp "appdata"
+          New-Item -ItemType Directory -Force -Path $profileDir | Out-Null
+          $env:APPDATA = $profileDir
+          $env:LOCALAPPDATA = $profileDir
+
+          $version = (& $exe --version | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0) { throw "--version fallo (exit $LASTEXITCODE)" }
+          if ($version -notmatch '^WoW Cursors v\d+\.\d+\.\d+$') { throw "version inesperada: $version" }
+          Write-Host "version: $version"
+
+          $help = (& $exe --help | Out-String)
+          if ($LASTEXITCODE -ne 0) { throw "--help fallo (exit $LASTEXITCODE)" }
+          foreach ($flag in @("--apply", "--restore", "--list", "--export", "--version", "--help")) {
+              if (-not $help.Contains($flag)) { throw "--help no menciona $flag" }
+          }
+
+          $list = (& $exe --list | Out-String)
+          if ($LASTEXITCODE -ne 0) { throw "--list fallo (exit $LASTEXITCODE)" }
+          if (-not $list.Contains("ROL")) { throw "--list no imprimio el encabezado esperado" }
+          if (-not $list.Contains("custom-ibeam")) { throw "--list no listo los cursores de la libreria" }
+
+          $exportDir = Join-Path $tmp "export"
+          $exported = (& $exe --export $exportDir | Out-String)
+          if ($LASTEXITCODE -ne 0) { throw "--export fallo (exit $LASTEXITCODE)" }
+          $files = @(Get-ChildItem -LiteralPath $exportDir -File)
+          if ($files.Count -ne 17) { throw "esperaba 17 cursores exportados, encontre $($files.Count)" }
+          $exts = @($files | ForEach-Object { $_.Extension.ToLowerInvariant() } | Sort-Object -Unique)
+          if (($exts -join ",") -ne ".ani,.cur") { throw "extensiones inesperadas: $($exts -join ',')" }
+          Write-Host "smoke OK: $($exported.Trim())"
+
       # En PRs no se publica artifact: solo en push a main o en tags.
       - name: Subir exe release
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: wow-cursors-win64
           path: app/target/release/wow-cursors.exe
           if-no-files-found: error
+
+  # Auditoría de dependencias: licencias (allow-list de deny.toml), advisories
+  # (RustSec), duplicados y orígenes. Ver deny.toml para las justificaciones.
+  deny:
+    name: Auditoría de dependencias (cargo-deny)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # cargo-deny 0.22.2 (imagen de la action). --locked para que audite
+      # exactamente el Cargo.lock commiteado y no resuelva versiones nuevas.
+      - name: cargo-deny (advisories, bans, licenses, sources)
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: ./app/Cargo.toml
+          arguments: "--all-features --locked"
+          command: check advisories bans licenses sources

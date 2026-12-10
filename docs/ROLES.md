@@ -213,12 +213,13 @@ color a Help o Person con una interacción de mundo si te gusta más que el defa
 1. Abrí la app. A la izquierda están los 17 roles en el orden de este documento, con un chip que muestra el
    estado real del registro: `activo`, `pendiente` o `no instalado`.
 2. Elegí un rol a la izquierda. Con el teclado: **← →** o **↑ ↓** se mueven entre roles, **Home/End** van
-   al primero y al último, y **PageUp/PageDown** saltan de a cinco. Tabulá para recorrer los controles; el
-   foco se marca con un anillo visible.
+   al primero y al último, y **PageUp/PageDown** saltan de a cinco. Tabulá para recorrer header → rail →
+   detalle → selector → footer; el foco se marca con un anillo visible y **F1** abre la ayuda desde
+   cualquier pantalla (salvo dentro de un campo de texto).
 3. Mirá el detalle del centro: preview grande con el hotspot, zoom **− 6× +** y, si el cursor es animado, la
-   tira de cuadros. Arriba del selector de la derecha están los filtros **Todos**, **Animados**,
-   **Recomendados**, **WoW** y **Dibujados**; en **Recomendados** ves solo los que la app sugiere para el rol
-   elegido, y en **Dibujados** los que importaste.
+   tira de cuadros. Arriba del selector de la derecha están las pestañas **Todos**, **Animados**,
+   **Recomendados**, **WoW** y **Propios**; en **Recomendados** ves solo los que la app sugiere para
+   el rol elegido, y en **Propios** los que importaste.
 4. Elegí un cursor a la derecha y apretá **Aplicar N cambios** en el pie. Si no hay nada del pack aplicado,
    el botón dice **Instalar los 17 cursores**. Elegir un cursor, cargar un preset o restablecer un rol solo
    cambia la asignación guardada en `config.json`; Windows no usa nada hasta que aplicás.
@@ -228,16 +229,17 @@ color a Help o Person con una interacción de mundo si te gusta más que el defa
 6. Si cerrás la ventana con cambios sin aplicar, la app te pregunta antes de salir.
 
 El checkbox **Hotspot** marca en el preview la punta exacta con la que Windows posiciona el cursor. El menú
-**⋯** del pie tiene **Reparar archivos**, **Buscar actualización**, **Buscar actualizaciones al iniciar**
-(tilde) y **Abrir carpeta de cursores**.
+**⋯** del header tiene **Importar…**, **Abrir carpeta de cursores**, **Reparar archivos**, **Buscar
+actualización ahora** y el tilde **Buscar actualizaciones al iniciar**.
 
-Para importar un cursor propio, arrastrá un `.cur` o un `.ani` a la ventana. Se acepta `.cur` con imágenes
-DIB de 24 o 32 bpp y `.ani` RIFF ACON (hasta 240 frames de 1 a 256 px por lado y 8 MB); conserva el hotspot
-y el delay del archivo original y aparece en **Dibujados**.
+Para importar un cursor propio, usá **⋯ → Importar…** (diálogo nativo de Windows) o arrastrá un `.cur` o un
+`.ani` a la ventana. Se acepta `.cur` con imágenes DIB de 24 o 32 bpp y `.ani` RIFF ACON (hasta 240 frames
+de 1 a 256 px por lado, 4 Mpx y 8 MB); conserva el hotspot y el delay del archivo original y aparece en
+**Propios**.
 
 ### Presets
 
-En la barra superior están los presets:
+En el header están los presets:
 
 - **WoW completo**: el mapeo de la primera tabla de este documento, con animaciones en Working in
   Background (`gauntlet-working`), Busy (`gauntlet-cast`) y Link Select (`openhand-pulse`).
@@ -251,23 +253,27 @@ Un preset cambia los 17 roles de una y no se aplica solo: después hay que **Apl
 
 ### Línea de comandos
 
-La CLI sirve para scripts, para el Programador de tareas y para el autostart. Solo se mira el **primer**
-argumento; un argumento desconocido imprime el uso corto en stderr y sale con 2 (no abre la app).
+La CLI sirve para scripts, para el Programador de tareas y para el autostart. El **primer**
+argumento elige el comando; un argumento desconocido **o de más** imprime el uso corto en stderr y sale
+con 2 (no abre la app). La referencia completa está en [USAGE.md](USAGE.md#línea-de-comandos).
 
 | Comando | Qué hace |
 |---|---|
 | `wow-cursors.exe` | Abre la app. |
 | `wow-cursors.exe --apply` | Aplica la configuración actual: escribe el registro y recarga los cursores. Es lo que corre el autostart. |
-| `wow-cursors.exe --restore` | Vuelve al esquema anterior. Si no hay backup y el esquema activo es del pack, pide `--force`. |
-| `wow-cursors.exe --restore --force` | Restaura aunque falte el backup: en ese caso deja el esquema predeterminado de Windows. |
+| `wow-cursors.exe --restore` | Vuelve al esquema anterior. Sin backup y sin esquema del pack no hace nada; con esquema del pack y sin backup pide `--force`. |
+| `wow-cursors.exe --restore --force` | Restaura aunque falte el backup: si está incompleto vuelve solo los roles cuyo archivo existe; si no hay backup deja el esquema predeterminado de Windows. |
+| `wow-cursors.exe --restore --dry-run` | Cuenta qué haría la restauración (y si apagaría *Reaplicar al iniciar sesión*) **sin tocar nada**. |
 | `wow-cursors.exe --list` | Muestra rol → cursor asignado → estado, calculado del registro. |
 | `wow-cursors.exe --export <carpeta>` | Escribe los 17 `.cur`/`.ani` con la asignación actual, sin tocar el registro. |
-| `wow-cursors.exe --version` (`-V`) | Imprime `WoW Cursors v1.3.0`. |
-| `wow-cursors.exe --help` (`-h`) | Lista los comandos. |
+| `wow-cursors.exe --screenshot <png>` | Captura la UI a un PNG en una ventana fuera de pantalla, oculta y sin foco. Acepta `--size WxH`. |
+| `wow-cursors.exe --version` (`-V`) | Imprime `WoW Cursors v<versión>` (la de `app/Cargo.toml`). |
+| `wow-cursors.exe --help` (`-h`) | Imprime la versión y el uso con los comandos. |
 
 Códigos de salida: `0` todo bien; `1` error de ejecución (no se pudo escribir un archivo, el registro o la
-configuración); `2` error de uso (argumento inválido o falta la carpeta de `--export`) o `--restore` sin
-backup cuando hace falta `--force`.
+configuración, o la restauración no pudo completarse); `2` error de uso (argumento inválido o de más,
+falta la carpeta de `--export`, sintaxis inválida de `--screenshot`) o `--restore` sin backup cuando
+hace falta `--force`.
 
 No hay un flag para cambiar un rol suelto: eso se hace en la app y después se aplica (o se usa `--apply`
 para reaplicar lo que ya estaba elegido).

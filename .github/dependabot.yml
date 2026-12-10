@@ -1,0 +1,17 @@
+# Dependabot: mantiene pinneadas por SHA las GitHub Actions de los workflows.
+#
+# Las actions están fijadas por commit SHA (ver comentarios en ci.yml/release.yml).
+# Dependabot abre un PR cuando hay una versión nueva y actualiza el SHA + el
+# comentario de versión, así el pin no se queda viejo sin que nadie lo note.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"
+    labels:
+      - "ci"
+      - "dependencias"
+    open-pull-requests-limit: 5

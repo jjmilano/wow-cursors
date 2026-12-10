@@ -1,69 +1,226 @@
 name: Release
 
 # Publica el zip y SHA256SUMS.txt del tag vX.Y.Z como GitHub Release.
+#
+# Gates antes de publicar (en orden):
+#   1. job deny: cargo-deny (licencias, advisories, bans, sources).
+#   2. tag vX.Y.Z == version de app/Cargo.toml == --version del binario (exacto).
+#   3. fmt --check, clippy -D warnings, tests --all-targets.
+#   4. build release MSVC + smoke test del exe (CLI con perfil temporal).
+#   5. doble empaquetado byte-idéntico: si los dos zips difieren, no se publica.
+#
+# environment "release": en Settings > Environments hay que crear el environment
+# y agregar required reviewers (y, si se quiere, deployment branches = tags v*)
+# para que publicar un release requiera aprobación humana.
 on:
   push:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
 
+# Dos runs del mismo tag no se pisan: publicarían assets distintos con --clobber.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  release:
-    name: Release (Windows x64)
-    runs-on: windows-latest
-    timeout-minutes: 40
+  deny:
+    name: Auditoría de dependencias (cargo-deny)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: cargo-deny (advisories, bans, licenses, sources)
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: ./app/Cargo.toml
+          arguments: "--all-features --locked"
+          command: check advisories bans licenses sources
+
+  release:
+    name: Release (Windows x64)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    needs: deny
+    environment: release
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
-      # La action lee rust-toolchain.toml (version + components: rustfmt, clippy).
+      # Fail-fast: no gastamos un build release si el tag no es semver, si no
+      # coincide con el manifest o si el commit no está en main.
+      - name: Validar tag, versión del manifest y commit en main
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -notmatch '^v(\d+\.\d+\.\d+)$') {
+              throw "el tag '$tag' no tiene el formato vX.Y.Z"
+          }
+          $expected = $matches[1]
+          Write-Host "tag: $tag / version esperada: $expected"
+
+          # Misma lógica de parseo que Get-AppVersion en tools/package.ps1.
+          $inPackage = $false
+          $manifest = $null
+          foreach ($line in (Get-Content -LiteralPath "app/Cargo.toml")) {
+              $trim = $line.Trim()
+              if ($trim -match '^\[([^\]]+)\]$') { $inPackage = ($matches[1].Trim() -eq "package"); continue }
+              if ($inPackage -and $trim -match '^version\s*=\s*"([^"]+)"') { $manifest = $matches[1]; break }
+          }
+          if (-not $manifest) { throw "no pude leer [package] version de app/Cargo.toml" }
+          if ($manifest -ne $expected) {
+              throw "app/Cargo.toml dice $manifest pero el tag es $tag: bumpeá la version antes de taggear"
+          }
+
+          git fetch --no-tags origin main
+          if ($LASTEXITCODE -ne 0) { throw "git fetch origin main fallo (exit $LASTEXITCODE)" }
+          git merge-base --is-ancestor $env:GITHUB_SHA origin/main
+          if ($LASTEXITCODE -ne 0) {
+              throw "el commit $env:GITHUB_SHA del tag $tag no esta en main: no se publica desde una rama suelta"
+          }
+          Write-Host "commit $env:GITHUB_SHA esta en main"
+
       - name: Toolchain Rust (desde rust-toolchain.toml)
-        uses: actions-rust-lang/setup-rust-toolchain@v2
+        uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
         with:
           cache: false
           build-warnings: warn
 
       - name: Cache de Cargo y target
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             app/target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('app/Cargo.lock') }}
+          key: ${{ runner.os }}-cargo-${{ hashFiles('app/Cargo.lock', 'rust-toolchain.toml') }}
           restore-keys: |
             ${{ runner.os }}-cargo-
 
-      - name: Tests (cargo test)
-        run: cargo test --manifest-path app/Cargo.toml --locked
+      - name: Formato (cargo fmt --all --check)
+        run: cargo fmt --all --manifest-path app/Cargo.toml --check
+
+      - name: Lints (cargo clippy -D warnings)
+        run: cargo clippy --manifest-path app/Cargo.toml --all-targets --locked -- -D warnings
+
+      - name: Tests (cargo test, todos los targets)
+        run: cargo test --manifest-path app/Cargo.toml --all-targets --locked
 
       - name: Build release
         run: cargo build --manifest-path app/Cargo.toml --release --locked
 
       # El exe del release tiene que ser el MSVC compilado aca (no un build GNU
-      # local), y su version tiene que coincidir con el tag.
-      - name: Verificar version del binario
+      # local) y su version tiene que coincidir EXACTA con el tag: "Contains"
+      # dejaba pasar un binario v1.4.0-rc1 con tag v1.4.0 (be-quality P0-3).
+      - name: Verificar versión EXACTA del binario
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           $tag = $env:GITHUB_REF_NAME
-          $version = (& .\app\target\release\wow-cursors.exe --version | Out-String).Trim()
-          Write-Host "tag: $tag / binario: $version"
-          if (-not $version.Contains($tag)) {
-            throw "el binario no coincide con el tag $tag ($version)"
+          $expected = "WoW Cursors v" + $tag.Substring(1)
+          $raw = (& .\app\target\release\wow-cursors.exe --version | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0) { throw "--version fallo (exit $LASTEXITCODE)" }
+          Write-Host "tag: $tag / --version: $raw"
+          if ($raw -ne $expected) {
+              throw "el binario no coincide EXACTO con el tag $tag (esperaba '$expected', obtuve '$raw')"
           }
 
-      - name: Empaquetar (tools/package.ps1 -SkipBuild)
+      # Smoke test del binario release: perfil temporal (APPDATA/LOCALAPPDATA
+      # limpios) para no tocar el perfil del runner ni depender de config previa.
+      - name: Smoke test del exe release
         shell: pwsh
-        run: pwsh -NoProfile -File tools/package.ps1 -SkipBuild
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exe = (Resolve-Path -LiteralPath "app\target\release\wow-cursors.exe").Path
+          $tmp = Join-Path $env:RUNNER_TEMP "smoke"
+          if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
+          $profileDir = Join-Path $tmp "appdata"
+          New-Item -ItemType Directory -Force -Path $profileDir | Out-Null
+          $env:APPDATA = $profileDir
+          $env:LOCALAPPDATA = $profileDir
+
+          $help = (& $exe --help | Out-String)
+          if ($LASTEXITCODE -ne 0) { throw "--help fallo (exit $LASTEXITCODE)" }
+          foreach ($flag in @("--apply", "--restore", "--list", "--export", "--version", "--help")) {
+              if (-not $help.Contains($flag)) { throw "--help no menciona $flag" }
+          }
+
+          $list = (& $exe --list | Out-String)
+          if ($LASTEXITCODE -ne 0) { throw "--list fallo (exit $LASTEXITCODE)" }
+          if (-not $list.Contains("ROL")) { throw "--list no imprimio el encabezado esperado" }
+          if (-not $list.Contains("custom-ibeam")) { throw "--list no listo los cursores de la libreria" }
+
+          $exportDir = Join-Path $tmp "export"
+          $exported = (& $exe --export $exportDir | Out-String)
+          if ($LASTEXITCODE -ne 0) { throw "--export fallo (exit $LASTEXITCODE)" }
+          $files = @(Get-ChildItem -LiteralPath $exportDir -File)
+          if ($files.Count -ne 17) { throw "esperaba 17 cursores exportados, encontre $($files.Count)" }
+          $exts = @($files | ForEach-Object { $_.Extension.ToLowerInvariant() } | Sort-Object -Unique)
+          if (($exts -join ",") -ne ".ani,.cur") { throw "extensiones inesperadas: $($exts -join ',')" }
+          Write-Host "smoke OK: $($exported.Trim())"
+
+      # Reproducibilidad: dos empaquetados seguidos del mismo exe tienen que dar
+      # el MISMO zip byte a byte. Si no, el zip publicado no es auditable y algo
+      # en el empaquetado es no determinista (timestamps, orden, Compress-Archive).
+      - name: Doble empaquetado byte-idéntico
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $a = Join-Path $env:RUNNER_TEMP "pkg-a"
+          $b = Join-Path $env:RUNNER_TEMP "pkg-b"
+          foreach ($dir in @($a, $b)) {
+              if (Test-Path -LiteralPath $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
+          }
+          foreach ($dir in @($a, $b)) {
+              pwsh -NoProfile -File tools\package.ps1 -SkipBuild -OutDir $dir
+              if ($LASTEXITCODE -ne 0) { throw "tools/package.ps1 fallo para $dir (exit $LASTEXITCODE)" }
+          }
+
+          $zipA = @(Get-ChildItem -LiteralPath $a -Filter "*.zip" -File)
+          $zipB = @(Get-ChildItem -LiteralPath $b -Filter "*.zip" -File)
+          if ($zipA.Count -ne 1 -or $zipB.Count -ne 1) {
+              throw "cada empaquetado tiene que dejar exactamente un zip (A=$($zipA.Count), B=$($zipB.Count))"
+          }
+          if ($zipA[0].Name -ne $zipB[0].Name) {
+              throw "los zips tienen distinto nombre: $($zipA[0].Name) vs $($zipB[0].Name)"
+          }
+          $hashA = (Get-FileHash -LiteralPath $zipA[0].FullName -Algorithm SHA256).Hash
+          $hashB = (Get-FileHash -LiteralPath $zipB[0].FullName -Algorithm SHA256).Hash
+          Write-Host "zip A: $($zipA[0].Name) $($zipA[0].Length) bytes sha256 $hashA"
+          Write-Host "zip B: $($zipB[0].Name) $($zipB[0].Length) bytes sha256 $hashB"
+          if ($hashA -ne $hashB) {
+              throw "el empaquetado NO es reproducible: dos corridas dieron zips distintos ($hashA vs $hashB)"
+          }
+
+          # A dist/ van EXACTAMENTE los bytes verificados (zip A + su sums).
+          if (Test-Path -LiteralPath "dist") { Remove-Item -LiteralPath "dist" -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path "dist" | Out-Null
+          Copy-Item -LiteralPath $zipA[0].FullName -Destination "dist"
+          Copy-Item -LiteralPath (Join-Path $a "SHA256SUMS.txt") -Destination "dist"
+
+          $publishedZip = Join-Path "dist" $zipA[0].Name
+          $publishedHash = (Get-FileHash -LiteralPath $publishedZip -Algorithm SHA256).Hash
+          if ($publishedHash -ne $hashA) { throw "el zip copiado a dist/ no coincide con el verificado ($publishedHash vs $hashA)" }
+
+          $sumLine = (Get-Content -LiteralPath (Join-Path "dist" "SHA256SUMS.txt") -Raw).Trim()
+          if ($sumLine -notmatch '^([0-9A-Fa-f]{64})\s{2}(.+)$') { throw "SHA256SUMS.txt no tiene el formato '<hash>  <archivo>'" }
+          if ($matches[1].ToUpperInvariant() -ne $hashA) { throw "SHA256SUMS.txt no coincide con el hash verificado del zip" }
+          if ($matches[2] -ne $zipA[0].Name) { throw "SHA256SUMS.txt apunta a '$($matches[2])' y el zip es '$($zipA[0].Name)'" }
+          Write-Host "empaquetado reproducible OK: $hashA"
 
       - name: Crear o actualizar el GitHub Release
         shell: pwsh
@@ -72,9 +229,11 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $tag = $env:GITHUB_REF_NAME
+          $expectedName = "wow-cursors-$($tag.Substring(1))-win64.zip"
 
           $zips = @(Get-ChildItem -LiteralPath "dist" -Filter "*.zip" -File)
           if ($zips.Count -ne 1) { throw "esperaba un solo zip en dist/, encontre $($zips.Count)" }
+          if ($zips[0].Name -ne $expectedName) { throw "el zip es '$($zips[0].Name)' y esperaba '$expectedName'" }
           $sums = Join-Path "dist" "SHA256SUMS.txt"
           if (-not (Test-Path -LiteralPath $sums -PathType Leaf)) { throw "falta $sums" }
 

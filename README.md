@@ -12,7 +12,7 @@ _con una app nativa en Rust para elegirlos, previsualizarlos y aplicarlos en un 
 <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-c9a227">
 <a href="https://github.com/jjmilano/wow-cursors/actions"><img alt="CI" src="https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white"></a>
 
-**v1.3.0** · Windows 10/11 x64
+Windows 10/11 x64 · un solo `.exe` portable, sin instalador ni permisos de administrador.
 
 </div>
 
@@ -34,12 +34,17 @@ aplicarlos sin tocar archivos a mano.
   el centro de la mira...).
 - **`.cur` multi-tamaño** (16/24/32/48 px) y **`.ani` con cada frame en esos tamaños**, para que
   Windows elija la imagen más cercana en vez de estirar una chica.
-- **Interfaz en tres columnas**: roles con su estado real, detalle del rol elegido (preview con
-  hotspot, zoom y cuadros del cursor) y selector con los recomendados para ese rol.
+- **Interfaz nueva, estilo Warcraft III**: header con el wordmark y los presets, rail de roles con
+  su chip de estado, detalle con preview, hotspot, zoom y cuadros, selector con los recomendados y los
+  filtros **Todos / Animados / Recomendados / WoW / Propios**, y footer con el CTA de aplicar. 18
+  texturas 9-slice propias (MIT), Cinzel y Lato, y un layout que se adapta desde 860×540.
 - **Todo desde la app**: presets, restablecer un rol, backup/restaurar, importar cursores propios,
   exportar, reparar archivos y reaplicar al iniciar sesión.
+- **También por línea de comandos**: `--apply`, `--restore`, `--list`, `--export`, `--version` y un
+  modo de captura `--screenshot` para QA y documentación.
 - **Accesible y usable con teclado**: foco visible, lectores de pantalla y navegación con flechas,
-  Home/End y PageUp/PageDown.
+  Home/End y PageUp/PageDown; **F1** abre la ayuda y el orden de Tab es header → rail → detalle →
+  selector → footer.
 - **Un solo `.exe`**: nativo (Rust + egui/eframe), portable, sin instalador y sin permisos de
   administrador.
 
@@ -49,38 +54,25 @@ aplicarlos sin tocar archivos a mano.
 <img src="docs/app.png" alt="La app de WoW Cursors" width="900">
 </div>
 
-A la izquierda, los 17 roles con su cursor y su chip de estado; al centro, el rol elegido con el
-preview grande y el hotspot; a la derecha, el selector con los recomendados para ese rol. En el pie,
-el botón para aplicar los cambios pendientes y el estado del esquema.
+La ventana está armada como el marco de una interfaz del juego: **header** con el wordmark y los
+presets, **rail** de roles con su cursor y su chip de estado a la izquierda, **detalle** del rol
+elegido al centro (preview grande, hotspot, zoom y cuadros del cursor) y **selector** con los
+recomendados y los filtros **Todos**, **Animados**, **Recomendados**, **WoW** y **Propios** a la
+derecha. El **footer** tiene el botón para aplicar los
+cambios pendientes, el estado del esquema, el checkbox de autostart y la versión.
 
-## Novedades de v1.3.0
-
-- **Restaurar más seguro**: pide confirmación, muestra la fecha del backup y avisa que apaga
-  **Reaplicar al iniciar sesión**. Si el backup está incompleto, no toca nada.
-- **Backup con fecha**: se guarda cuándo se capturó; si tiene más de 30 días y el esquema activo ya no
-  es el del pack, se refresca solo.
-- **Escrituras atómicas**: los archivos y el registro se escriben con rollback si algo falla, y los
-  errores se muestran en pantalla.
-- **Update check más cuidadoso y opcional**: `curl` con timeout y límite de tamaño, y un tilde en el
-  menú **⋯** para apagarlo.
-- **Accesibilidad y teclado**: foco visible, lectores de pantalla y teclado completo (flechas,
-  Home/End, PageUp/PageDown).
-- **Pie adaptativo** (dos filas si la ventana es angosta) y **preview fiel** (hotspot y delay reales
-  del cursor).
-- **Hotspots corregidos** en las manos abiertas y en las flechas con la punta en la esquina.
-- **Reaplicá después de actualizar**: los `.ani` de las manos cambiaron el redondeo del delay y los
-  hotspots se corrigieron, así que si venís de v1.2 los archivos instalados quedan viejos hasta que
-  vuelvas a **Aplicar** (o corras `--apply`). Windows sigue usando lo que ya estaba en
-  `%LOCALAPPDATA%\Microsoft\Windows\Cursors\WoWCursors\` hasta ese momento.
-- **CLI más predecible**: códigos de salida documentados y uso ante argumentos inválidos, más tests de
-  integración de la CLI y CI con formato + clippy.
+La captura es a 1280×800; el layout también se verificó a 960×640 y 860×540: a 1180 px el rail y el
+detalle se angostan, a 1120 el footer pasa a dos filas y a 620 las tabs se compactan (con fundido y
+chevrons). A 860×540 el estante de **Recomendados** se colapsa en un header accionable
+**RECOMENDADOS · N** + **Mostrar**, para que entre una fila completa de la grilla.
 
 ## Descarga e instalación
 
 1. Entrá a **[GitHub Releases](https://github.com/jjmilano/wow-cursors/releases/latest)** y bajá el
-   zip de la última versión: `wow-cursors-1.3.0-win64.zip`.
+   zip de la última versión: `wow-cursors-<versión>-win64.zip`.
 2. Descomprimilo en la carpeta que quieras (el Escritorio, `C:\Tools\...`, un pendrive). El zip trae
-   `wow-cursors.exe`, `SHA256SUMS.txt`, este README, `LICENSE` y las imágenes de `docs/`.
+   `wow-cursors.exe`, `SHA256SUMS.txt`, este README, `LICENSE`, `THIRD-PARTY-NOTICES.md`, `docs/`
+   y `licenses/` con el texto OFL de las fuentes que van embebidas en el binario.
 3. Ejecutá `wow-cursors.exe`.
 
 La app es **portable**: la librería de cursores y los frames van embebidos en el `.exe`, así que no
@@ -90,14 +82,21 @@ necesita la carpeta `assets/` al lado ni instalar Rust, Python ni nada del repo.
 > no está firmado. Es esperable: *Más información → Ejecutar de todas formas*. El código es MIT y
 > está en este repo.
 
-**Requisitos:** Windows 10 u 11 de 64 bits. No pide permisos de administrador: escribe solo en tu
-usuario (`HKCU` y las carpetas de tu perfil). A escalas de 125% o más la ventana se ajusta sola al
-DPI. Internet solo hace falta para el chequeo de actualizaciones, que es opcional.
+### Requisitos
+
+- **Windows 10 u 11 de 64 bits.**
+- **OpenGL 3.3** en el controlador de video: la app dibuja con wgpu sobre el backend GL (el más rápido
+  para arrancar). Los drivers de NVIDIA, AMD e Intel lo traen; en una VM, una sesión RDP o un Windows
+  Server con el driver genérico puede faltar y la app se relanza sola con el backend automático
+  (ver [BUILD.md](docs/BUILD.md#backend-gráfico-y-wowc_backend)).
+- No pide permisos de administrador: escribe solo en tu usuario (`HKCU` y las carpetas de tu perfil).
+- A escalas de 125% o más la ventana se ajusta sola al DPI.
+- Internet solo hace falta para el chequeo de actualizaciones, que es opcional.
 
 ### Verificar la descarga (SHA-256)
 
-El zip trae un `SHA256SUMS.txt` con el hash SHA-256 del `.exe` (y en Releases también está el hash del
-propio zip). Para verificar que la descarga no se modificó, abrí PowerShell en la carpeta donde
+El zip trae un `SHA256SUMS.txt` con el hash SHA-256 del `.exe` (y en Releases también está el hash
+del propio zip). Para verificar que la descarga no se modificó, abrí PowerShell en la carpeta donde
 descomprimiste y corré:
 
 ```powershell
@@ -110,77 +109,52 @@ mayúsculas ni los espacios). Si no coincide, bajá el zip de nuevo: algo se mod
 
 ## Primeros pasos
 
+La guía completa de la app y de la CLI está en **[docs/USAGE.md](docs/USAGE.md)**. Resumen:
+
 ### Aplicar y leer los chips
 
-Abrí la app, elegí un rol a la izquierda (o movete con el teclado), mirá el detalle del centro y elegí
-un cursor a la derecha (o quedate con el recomendado). Cuando estés listo, apretá **Aplicar N cambios**
-en el pie; si ya está todo aplicado el botón dice **Reaplicar**. La primera vez, si no hay nada del
-pack aplicado, el pie dice **Instalar los 17 cursores**.
+Abrí la app, elegí un rol a la izquierda (o movete con el teclado), mirá el detalle del centro y
+elegí un cursor a la derecha (o quedate con el recomendado). Cuando estés listo, apretá **Aplicar N
+cambios** en el pie; si ya está todo aplicado el botón dice **Reaplicar**. La primera vez, si no hay
+nada del pack aplicado, el pie dice **Instalar los 17 cursores**.
 
 Al lado de cada rol hay un chip con el **estado real del registro**, no con lo que la app cree:
 
-- `activo` (verde): `HKCU\Control Panel\Cursors` apunta justo al archivo del cursor que tenés
-  asignado.
-- `pendiente` (amarillo): el registro apunta a otro cursor del pack. Elegiste uno nuevo y todavía no
-  aplicaste, o Windows lo cambió por atrás.
+- `activo` (verde): `HKCU\Control Panel\Cursors` apunta justo al archivo del cursor asignado.
+- `pendiente` (amarillo): el registro apunta a otro cursor del pack. Elegiste uno nuevo y todavía
+  no aplicaste, o Windows lo cambió por atrás.
 - `no instalado` (gris): el registro no apunta a ningún archivo de WoW Cursors para ese rol; se usa
   el cursor de Windows (o el que hubiera antes).
 
-**Qué hace Aplicar:**
+**Qué hace Aplicar:** genera los 17 archivos en
+`%LOCALAPPDATA%\Microsoft\Windows\Cursors\WoWCursors\`, guarda el backup del esquema previo si
+todavía no hay uno, escribe los 17 valores en el registro y recarga los cursores. Si algo falla a
+mitad de camino, revierte lo que ya escribió: no deja el registro a medio aplicar.
 
-1. genera los 17 archivos en `%LOCALAPPDATA%\Microsoft\Windows\Cursors\WoWCursors\`
-   (`wow-<rol>-<cursor>.cur` o `.ani`, según el cursor);
-2. la primera vez (o si el backup quedó viejo), guarda un backup del esquema que tenías antes;
-3. escribe los 17 valores en `HKCU\Control Panel\Cursors` y registra el esquema *WoW Cursors* en
-   *Schemes*;
-4. recarga los cursores del sistema con `SystemParametersInfo(SPI_SETCURSORS)`.
-
-Si algo falla a mitad de camino, la app revierte lo que ya escribió y te muestra el error: no deja el
-registro a medio aplicar.
-
-Si Windows no recarga los cursores, la app te avisa: *"Registro escrito, pero Windows no recargó los
-cursores"*. Cerrá y abrí una app (o cerrá sesión y volvé a entrar) y quedan andando. Podés cerrar la
-app después de aplicar: el esquema ya quedó configurado.
+Si Windows no recarga los cursores, la app lo dice sin exagerar: el pie muestra **Aplicado sin
+recarga** (no *Todo aplicado*) porque el esquema vale igual en el próximo inicio de sesión. Cerrá y
+abrí una app (o cerrá sesión y volvé a entrar) y quedan andando.
 
 > Elegir un cursor, cargar un preset o restablecer un rol **solo cambia la asignación** guardada en
 > `%APPDATA%\WoWCursors\config.json`. Para que Windows los use, siempre falta **Aplicar**.
 
-### Presets y restablecer un rol
+### Presets, restablecer y preview
 
-En la barra superior, al lado del título, están los presets:
-
-- **WoW completo**: el mapeo de la tabla de abajo, con los cursores animados donde tiene sentido
-  (Working in Background, Busy y Link Select).
-- **Suave (sin animaciones)**: el mismo mapeo pero **sin ningún cursor animado**: guante fijo en
-  Working in Background, guante fijo en Busy, mano abierta fija en Link Select y el cursor Mover en
-  los resize vertical y horizontal. Las diagonales y el resto quedan igual.
-
-Un preset cambia **los 17 roles de una** y después hay que Aplicar.
-
-Para un solo rol: seleccionalo y usá **Restablecer**, arriba del preview grande (junto al zoom
-**− 6× +** y el checkbox **Hotspot**). Vuelve al cursor por defecto de la librería para ese rol. Para
-evitar toques accidentales, el botón pide confirmación: el primer clic lo deja en **¿Restablecer?** y
-tenés unos segundos para confirmar con el segundo clic; si no, vuelve a **Restablecer**. Después,
-Aplicar.
-
-El checkbox **Hotspot** marca en el preview la punta exacta con la que Windows posiciona el cursor, y
-el zoom **− 6× +** agranda el dibujo para revisar los píxeles. Si el cursor es animado, abajo del
-preview aparece la tira de cuadros que va a reproducir Windows.
+En la barra superior están los presets **WoW completo** (con animaciones) y **Suave (sin
+animaciones)**; cambian los 17 roles de una y después hay que Aplicar. Para un solo rol,
+**Restablecer** (arriba del preview) vuelve al default de la librería y pide confirmación en dos
+pasos. El checkbox **Hotspot** marca la punta exacta con la que Windows posiciona el cursor, el zoom
+**− 6× +** agranda el dibujo y los cursores animados muestran la tira de cuadros.
 
 ### Importar tus propios cursores
 
-Arrastrá un `.cur` o un `.ani` a la ventana de la app. Se acepta:
-
-- `.cur` con imágenes DIB de 24 o 32 bpp (si trae varios tamaños, usa la imagen más grande);
-- `.ani` en formato RIFF ACON, hasta 240 frames de 1 a 256 px por lado y archivos de hasta 8 MB.
-
-La app convierte los frames a PNG en `%APPDATA%\WoWCursors\user_frames\`, guarda la entrada en
-`config.json` y el cursor aparece en el filtro **Dibujados**. Ahí lo podés asignar a cualquier rol;
-al Aplicar se genera el `.cur` o `.ani` final. Conserva el hotspot y el delay del archivo original, y
-no modifica tu archivo.
-
-Si tirás otra cosa (o el archivo se pasa de los límites), la app avisa: *"Solo puedo importar .cur o
-.ani"* o el motivo del rechazo.
+Abrí **⋯ → Importar…** y elegí el archivo en el diálogo de Windows, o arrastrá un `.cur` o un
+`.ani` a la ventana (hay un overlay mientras arrastrás). Se acepta `.cur` con imágenes DIB de 24 o
+32 bpp y `.ani` RIFF ACON (hasta 8 MB, 240 frames, 4 Mpx y 256 px por lado); si algo no cumple, la
+app dice **No se importó: …** con el motivo y no guarda nada. Los frames se convierten a PNG en
+`%APPDATA%\WoWCursors\user_frames\`, la entrada se guarda en `config.json` y el cursor aparece en
+el filtro **Propios**. Conserva el hotspot y el delay del archivo original, y no modifica tu
+archivo.
 
 ### Exportar los 17
 
@@ -189,64 +163,42 @@ Si tirás otra cosa (o el archivo se pasa de los límites), la app avisa: *"Solo
 ```
 
 Escribe los 17 archivos (`wow-arrow-gauntlet.cur`, `wow-help-quest-done.cur`,
-`wow-hand-openhand-pulse.ani`...) con la asignación actual, **sin tocar el registro**. La carpeta se
-crea si no existe. Sirve para backup, para compartir el pack o para asignarlos a mano en *Panel de
-control → Mouse → Punteros* en otra máquina.
+`wow-hand-openhand-pulse.ani`...) con la asignación actual, **sin tocar el registro**. Sirve para
+backup, para compartir el pack o para asignarlos a mano en *Panel de control → Mouse → Punteros* en
+otra máquina.
 
 ### Restaurar y backup automático
 
 La primera vez que aplicás, la app guarda el **esquema previo** (los 17 valores y el nombre del
-esquema) en `config.json`, con la fecha en que lo capturó. Si el esquema actual ya era *WoW Cursors*,
-no lo pisa; y si el backup tiene más de 30 días y el esquema activo ya no es el del pack, lo vuelve a
-capturar.
+esquema) en `config.json`, con la fecha en que lo capturó. Ese backup **es tu punto de restauración
+original**: no se recaptura ni se pisa, y si tiene más de 30 días la app lo conserva y te avisa que
+es viejo.
 
-**Restaurar Windows** (o `wow-cursors.exe --restore`) pide confirmación antes de tocar nada y hace:
+**Restaurar Windows** (o `wow-cursors.exe --restore`) **siempre pide confirmación**, muestra la
+fecha del backup y apaga **Reaplicar al iniciar sesión**. Si el backup apunta a archivos que ya no
+existen, no toca nada y lo avisa; por CLI, `--restore --force` restaura solo los roles cuyo archivo
+existe y deja el resto como está. Si nunca aplicaste y el esquema no es del pack, no hay nada que
+restaurar; si el esquema activo es del pack pero no hay backup (por ejemplo borraste
+`config.json`), deja los punteros predeterminados de Windows (por CLI, eso es `--restore --force`).
 
-- apaga **Reaplicar al iniciar sesión**, para que el pack no vuelva a aplicarse solo al reiniciar;
-- si hay backup: vuelve exactamente al esquema que tenías antes (y avisa si algún archivo del backup
-  ya no existe, en ese caso no toca nada);
-- si nunca aplicaste y el esquema no es del pack: no hay nada que restaurar;
-- si el esquema activo es del pack pero no hay backup (por ejemplo borraste `config.json`): deja el
-  esquema predeterminado de Windows.
-
-Por CLI, ese último caso pide `--restore --force`, porque perder el backup original no se puede
-deshacer.
-
-Restaurar no borra los archivos generados: después de restaurar, los 17 quedan huérfanos y los podés
-limpiar con **Reparar archivos** (también podés borrarlos a mano). Si querés desinstalar del todo:
-Restaurar primero, después borrar el `.exe` y, si querés, las carpetas de datos.
+Una restauración completa consume el backup (se borra de `config.json`); una parcial lo conserva
+para reintentar. Restaurar no borra los archivos generados: quedan huérfanos y los limpia **Reparar
+archivos**.
 
 ### Reaplicar al iniciar sesión
 
 En el pie hay un checkbox: **Reaplicar al iniciar sesión**. Escribe un valor en
-`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` que corre `wow-cursors.exe --apply` cada vez que
-entrás a Windows. Es útil si cambiás de tema, si una actualización de Windows te pisa el esquema o si
-otro programa de personalización lo toca.
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` que corre `wow-cursors.exe --apply` cada
+vez que entrás a Windows. Si movés el `.exe`, destildá y volvé a tildar el checkbox desde la nueva
+ubicación. Restaurar Windows lo apaga solo.
 
-Si movés el `.exe` de carpeta, la ruta guardada queda vieja: destildá y volvé a tildar el checkbox
-desde la nueva ubicación. Restaurar Windows lo apaga solo.
+### Reparar archivos y buscar actualizaciones
 
-### Reparar archivos
-
-**Reparar archivos**, en el menú **⋯** del pie, limpia los `.cur` y `.ani` huérfanos de la carpeta de
-instalación (los que el registro ya no referencia) y te avisa si el registro apunta a algún archivo
-que no existe:
-
-> Reparación: borré 0 huérfano(s). Faltan 2 archivo(s) que el registro apunta: Wait -> ...; Hand -> ...
-
-Si aparecen faltantes, volvé a **Aplicar** para regenerarlos. La limpieza de huérfanos también corre
-sola en cada Aplicar; el botón sirve cuando algo quedó a medias o borraste archivos a mano.
-
-### Buscar actualizaciones
-
-El chequeo manual está en el menú **⋯** → **Buscar actualización**. Si hay una versión nueva te avisa
-con el tag; si estás al día, *"Estás al día (v1.3.0)"*. Usa `curl.exe` (el que viene con Windows
-10/11) contra la API de GitHub, así que necesita internet.
-
-La app también chequea sola al abrirse, salvo que destildes **Buscar actualizaciones al iniciar** en el
-mismo menú. Solo avisa: no descarga ni instala nada. La descarga la hacés desde
-[Releases](https://github.com/jjmilano/wow-cursors/releases/latest). Qué se envía y cómo apagarlo:
-[Privacidad](#privacidad).
+**⋯ → Reparar archivos** limpia los `.cur` y `.ani` huérfanos y avisa si el registro apunta a
+algún archivo que no existe; si aparecen faltantes, volvé a **Aplicar** para regenerarlos. En el
+mismo menú, **Buscar actualización ahora** consulta GitHub con `curl.exe` y solo avisa si hay una
+versión nueva (no descarga ni instala nada). El chequeo automático al abrir se apaga con el tilde
+**Buscar actualizaciones al iniciar**.
 
 ## Los 17 roles
 
@@ -268,7 +220,7 @@ de la librería, que es el preset **WoW completo**:
 | **Horizontal Resize** (`SizeWE`) | borde izquierdo o derecho de una ventana | **Resize horizontal** (`size-we`) | Recorte horizontal del cursor Mover |
 | **Diagonal Resize 1** (`SizeNWSE`) | esquina arriba-izquierda / abajo-derecha | **Flecha diagonal 2** (`size-right`, ↖↘) | Arte auténtico de resize (WoD) |
 | **Diagonal Resize 2** (`SizeNESW`) | esquina arriba-derecha / abajo-izquierda | **Flecha diagonal 1** (`size-left`, ↗↙) | Arte auténtico de resize (WoD) |
-| **Alternate Select** (`UpArrow`) | casi nunca: Windows lo reserva para una selección alternativa (algunas apps viejas lo usan) | **Mano chica** (`openhand-small`) | La mano abierta chica (WoD) |
+| **Alternate Select** (`UpArrow`) | casi nunca: Windows lo reserva para una selección alternativa | **Mano chica** (`openhand-small`) | La mano abierta chica (WoD) |
 | **Link Select** (`Hand`) | sobre un link o hipervínculo | **Mano abierta alt** (`openhand-pulse`, animado) | La manito de WoW con pulso de brillo, 5 frames |
 | **Person Select** (`Person`) | seleccionar una persona o NPC | **Globo de diálogo** (`talk`) | Globo de diálogo (Vanilla) |
 | **Location Select** (`Pin`) | elegir una ubicación | **Pin de mapa** (`map-pin`) | Pin de mapa (Shadowlands) |
@@ -293,33 +245,34 @@ Detalle de cada rol (cuándo se dispara exactamente, alternativas recomendadas, 
 ## Línea de comandos
 
 La app también se puede manejar sin abrir la ventana. Sirve para scripts, para una tarea programada o
-para el autostart:
+para el autostart. La referencia completa (comportamiento, códigos de salida y modo captura) está en
+**[docs/USAGE.md](docs/USAGE.md#línea-de-comandos)**.
 
 | Comando | Qué hace |
 |---|---|
 | `wow-cursors.exe` | Abre la app (lo mismo que un doble clic en el `.exe`). |
-| `wow-cursors.exe --apply` | Aplica la configuración actual: escribe el registro y recarga los cursores. Si Windows no recarga, avisa y el esquema queda aplicado para el próximo inicio de sesión. |
-| `wow-cursors.exe --restore` | Vuelve a tu esquema anterior (o al de Windows si no había backup). Pide `--force` si el esquema activo es del pack y no hay backup. |
-| `wow-cursors.exe --restore --force` | Restaura aunque falte el backup: en ese caso deja el esquema predeterminado de Windows. |
-| `wow-cursors.exe --list` | Muestra una tabla con **rol → cursor asignado → estado** (activo/pendiente/no instalado), calculada del registro igual que los chips. |
-| `wow-cursors.exe --export <carpeta>` | Escribe los 17 `.cur`/`.ani` en la carpeta, **sin tocar el registro**. Crea la carpeta si no existe. |
-| `wow-cursors.exe --version` (`-V`) | Imprime `WoW Cursors v1.3.0`. |
-| `wow-cursors.exe --help` (`-h`) | Lista los comandos y los códigos de salida. |
+| `--apply` | Aplica la configuración actual: escribe el registro y recarga los cursores. Es lo que corre el autostart. |
+| `--restore [--force] [--dry-run]` | Vuelve a tu esquema de Windows. `--force` restaura solo los roles cuyo archivo existe (o los punteros por defecto si no hay backup); `--dry-run` no toca nada y cuenta qué haría. |
+| `--list` | Muestra una tabla con **rol → cursor asignado → estado** (activo/pendiente/no instalado), calculada del registro igual que los chips. |
+| `--export <carpeta>` | Escribe los 17 `.cur`/`.ani` en la carpeta, **sin tocar el registro**. Crea la carpeta si no existe. |
+| `--screenshot <png> [--size 1280x800]` | Captura la UI a un PNG **sin abrir ventana visible**: ventana fuera de pantalla, oculta y sin foco (no te roba el mouse). Es para QA y documentación. |
+| `--version` (`-V`) | Imprime `WoW Cursors v<versión>` (la versión de `app/Cargo.toml`). |
+| `--help` (`-h`) | Imprime la versión y el uso con los comandos. |
 
 Notas:
 
-- Solo se mira el **primer argumento**: `wow-cursors.exe --export` sin carpeta imprime
-  `uso: wow-cursors.exe --export <carpeta>` y sale con 2.
-- Un argumento desconocido imprime el uso corto en stderr y sale con 2: no abre la app.
+- El **primer argumento** elige el comando. `--restore` además lee `--force`/`--dry-run`, y
+  `--export` toma la carpeta del argumento siguiente.
+- Un argumento desconocido —o de más— imprime el uso corto en stderr y sale con 2: no abre la app.
+  Cada comando acepta solo sus propios argumentos (por ejemplo, `--list foo` es error de uso).
 - `--apply`, `--restore`, `--list` y `--export` no abren ventana: ejecutan y salen.
+- `--screenshot` es un **modo aparte**: no aplica nada, abre la app fuera de pantalla, escribe el PNG
+  y sale. Tamaño de `860x540` a `4096x4096`.
 
-**Códigos de salida:**
-
-| Código | Significado |
-|---|---|
-| `0` | Todo bien. |
-| `1` | Error de ejecución: no se pudo escribir algún archivo, el registro o la configuración. |
-| `2` | Error de uso (argumento inválido o falta la carpeta de `--export`), o `--restore` sin backup cuando hace falta `--force`. |
+**Códigos de salida:** `0` todo bien; `1` error de ejecución (no se pudo escribir un archivo, el
+registro o la configuración, o la restauración no pudo completarse); `2` error de uso (argumento
+inválido o de más, falta la carpeta de `--export`, sintaxis inválida de `--screenshot`, o
+`--restore` sin backup cuando hace falta `--force`).
 
 ```powershell
 # aplica lo que tengas elegido (sirve para el Programador de tareas)
@@ -330,6 +283,9 @@ Notas:
 
 # backup de los 17 archivos, sin tocar el registro
 .\wow-cursors.exe --export C:\Backup\cursores-wow
+
+# ver qué haría una restauración, sin tocar nada
+.\wow-cursors.exe --restore --dry-run
 
 # volver al esquema anterior aunque falte el backup
 .\wow-cursors.exe --restore --force
@@ -350,11 +306,11 @@ de Windows.
 | Autostart (si está tildado) | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, valor `WoWCursors` |
 
 Los cursores se escriben como `REG_EXPAND_SZ` con la ruta completa, para que Windows los resuelva
-aunque cambie la letra del disco. Los archivos y la configuración se escriben de forma atómica: si algo
-falla, no queda un archivo a medias.
+aunque cambie la letra del disco. Los archivos y la configuración se escriben de forma atómica: si
+algo falla, no queda un archivo a medias.
 
-Para **desinstalar**: primero **Restaurar Windows** (si no, el registro queda apuntando a archivos que
-ya no existen), después borrá el `.exe` y, si querés, las dos carpetas de datos de la tabla.
+Para **desinstalar**: primero **Restaurar Windows** (si no, el registro queda apuntando a archivos
+que ya no existen), después borrá el `.exe` y, si querés, las dos carpetas de datos de la tabla.
 
 > **Nota técnica:** en Windows 11, `SystemParametersInfo(SPI_SETCURSORS)` con `SPIF_UPDATEINIFILE`
 > falla. La app escribe el registro primero y después recarga con solo `SPIF_SENDCHANGE`; si aun así
@@ -366,7 +322,7 @@ La app no tiene telemetría, no manda analíticas y no sube tu configuración ni
 que sale a internet es el **chequeo de actualizaciones**, y solo si está habilitado:
 
 - Hace un `GET` a `https://api.github.com/repos/jjmilano/wow-cursors/releases/latest` con el
-  `User-Agent` `WoW-Cursors/<versión>`. No manda identificadores, rutas ni datos del equipo.
+  `User-Agent` `WoW-Cursors/<versión>` (timeout de 8 s y límite de tamaño en la respuesta).
 - Lee únicamente el campo `tag_name` de la respuesta. No descarga ni ejecuta nada.
 - Como cualquier pedido HTTP, GitHub ve tu dirección IP y los encabezados estándar; no hay cookies ni
   login.
@@ -375,8 +331,8 @@ que sale a internet es el **chequeo de actualizaciones**, y solo si está habili
   **⋯**, y el chequeo manual sigue disponible ahí mismo.
 - Sin internet la app funciona igual; el chequeo avisa *"No pude chequear actualizaciones"* y listo.
 
-La preferencia queda en `config.json` (`check_updates`), así que también se puede editar a mano con la
-app cerrada.
+La preferencia queda en `config.json` (`check_updates`), así que también se puede editar a mano con
+la app cerrada.
 
 ## FAQ
 
@@ -395,8 +351,8 @@ todos explicados en [docs/ROLES.md](docs/ROLES.md#qué-significa-cada-cursor-de-
 
 ### ¿Cómo hago un backup de mis cursores actuales?
 
-La app guarda sola un backup del esquema anterior la primera vez que aplicás (y lo refresca si quedó
-viejo), pero para tener una copia aparte usá **Exportar** o `--export`:
+La app guarda sola el backup del esquema anterior la primera vez que aplicás (y no lo pisa después),
+pero para tener una copia aparte usá **Exportar** o `--export`:
 
 ```powershell
 .\wow-cursors.exe --export C:\Backup\cursores-wow
@@ -407,10 +363,12 @@ Eso escribe los 17 `.cur`/`.ani` de la asignación actual sin tocar el registro.
 
 ### ¿Cómo vuelvo a mis cursores anteriores?
 
-**Restaurar Windows** en el pie de la app (te pide confirmación y apaga el autostart), o
-`wow-cursors.exe --restore`. Si borraste `config.json` y el esquema activo es del pack, la app deja el
-esquema predeterminado de Windows; por CLI eso es `--restore --force`. Sin la app: *Panel de control →
-Mouse → Punteros → Esquema → Windows predeterminado*.
+**Restaurar Windows** en el pie de la app (siempre pide confirmación y apaga el autostart), o
+`wow-cursors.exe --restore`. Si el backup apunta a archivos que ya no existen, corre
+`--restore --force` para volver solo los roles que tienen archivo. Si borraste `config.json` y el
+esquema activo es del pack, la app deja el esquema predeterminado de Windows; por CLI eso es
+`--restore --force`. Sin la app: *Panel de control → Mouse → Punteros → Esquema → Windows
+predeterminado*.
 
 ### ¿Puedo mover el `.exe` a otra carpeta?
 
@@ -427,6 +385,25 @@ nota un poco; es el límite del arte original, no un error de la app. Ver
 
 ## Solución de problemas
 
+### La app no abre o queda en una pantalla en blanco
+
+La app dibuja con **OpenGL 3.3** (ver [docs/BUILD.md](docs/BUILD.md#backend-gráfico-y-wowc_backend)).
+Si el controlador de video no lo soporta —máquinas virtuales, sesiones RDP, Windows Server con el
+driver genérico *GDI Generic*— el backend GL falla y la app **se relanza sola** con el backend
+automático; si la abriste desde una consola, vas a ver el aviso *"No pude abrir la GUI con OpenGL;
+reintento con el backend automático (…)."*
+
+Si aun así no abre, forzá el backend a mano en PowerShell:
+
+```powershell
+$env:WOWC_BACKEND = 'auto'
+.\wow-cursors.exe
+```
+
+`auto` deja que wgpu elija entre Vulkan, DX12 y GL; también podés probar `vulkan` o `dx12`. Para
+que quede fijo, creá una variable de entorno de usuario llamada `WOWC_BACKEND` con el valor que te
+funcione (`auto`, `vulkan` o `dx12`). Sin variable, el default es GL.
+
 ### Windows no cambia los cursores al Aplicar
 
 La app escribe bien el registro, pero Windows a veces no recarga el esquema en el acto. Probá en
@@ -440,11 +417,10 @@ orden:
 
 ### Después de actualizar, los cursores viejos siguen ahí
 
-Pasa al venir de v1.2: la app nueva corrige hotspots y el redondeo de los delays, pero los archivos ya
-instalados en `%LOCALAPPDATA%\Microsoft\Windows\Cursors\WoWCursors\` no se refrescan solos. Apretá
-**Aplicar** una vez (o corré `wow-cursors.exe --apply`): eso regenera los `.cur`/`.ani` y recarga el
-esquema. Si tenías **Reaplicar al iniciar sesión** activo, el próximo inicio de sesión lo hace solo.
-Después de esa primera vez no hay que repetirlo.
+Los archivos ya instalados en `%LOCALAPPDATA%\Microsoft\Windows\Cursors\WoWCursors\` no se
+refrescan solos: si una versión nueva corrige hotspots o delays, apretá **Aplicar** una vez (o corré
+`wow-cursors.exe --apply`) para regenerarlos. Si tenías **Reaplicar al iniciar sesión** activo, el
+próximo inicio de sesión lo hace solo.
 
 ### Windows ignora algunos cursores
 
@@ -473,8 +449,8 @@ cursor por defecto rol por rol. Para volver atrás:
 
 - **Restaurar Windows** en la app, o `wow-cursors.exe --restore`: usa el backup del esquema previo
   guardado en `config.json`; si nunca aplicaste, deja el esquema de Windows.
-- Si el backup apunta a archivos que ya no existen, v1.3 no toca nada y te avisa: restaurá igual desde
-  *Panel de control → Mouse → Punteros → Windows predeterminado*.
+- Si el backup apunta a archivos que ya no existen, la app no toca nada y te avisa; `--restore
+  --force` vuelve los roles que sí tienen archivo, o el predeterminado de Windows si no hay backup.
 - Sin la app: *Panel de control → Mouse → Punteros → Esquema* y elegí **Windows predeterminado**
   (o *Ninguno*), después Aceptar.
 - Si borraste `config.json`, el backup se perdió: no hay forma de recuperar el esquema exacto que
@@ -490,8 +466,9 @@ código es MIT y el zip trae el hash SHA-256 para verificar que no se modificó.
 ### No puedo importar mi .cur
 
 Se aceptan `.cur` con imágenes DIB de 24 o 32 bpp y `.ani` RIFF ACON (hasta 240 frames, 1–256 px por
-lado, 8 MB). Los `.cur` viejos de 1, 4 u 8 bpp, o los que usan PNG comprimido dentro del `.cur`, no
-están soportados. Convertilos a 32 bpp con un editor de imágenes o usá directamente un `.ani`.
+lado, 8 MB y 4 Mpx en total). Los `.cur` viejos de 1, 4 u 8 bpp, o los que usan PNG comprimido dentro
+del `.cur`, no están soportados. Convertilos a 32 bpp con un editor de imágenes o usá directamente un
+`.ani`.
 
 ### "No pude chequear actualizaciones"
 
@@ -502,10 +479,9 @@ autenticación: si falla, no pasa nada, probá más tarde o bajá la versión de
 
 ## Compilar desde el código
 
-Hace falta **Windows 10/11 x64**, **Rust stable** con el toolchain MSVC y el linker que traen los
-**Build Tools de Visual Studio**. Si no tenés Visual Studio instalado, alcanza con los Build Tools
-(componente *Desktop development with C++*). El repo fija la versión de Rust en `rust-toolchain.toml`,
-así que `cargo` usa sola la que corresponde. Después:
+Hace falta **Windows 10/11 x64**, **Rust** con el toolchain MSVC y los **Build Tools de Visual
+Studio** (componente *Desktop development with C++*). El repo fija la versión de Rust en
+`rust-toolchain.toml`, así que `cargo` usa sola la que corresponde.
 
 ```powershell
 git clone https://github.com/jjmilano/wow-cursors.git
@@ -514,89 +490,67 @@ cargo build --release --manifest-path app/Cargo.toml
 ```
 
 El binario queda en `app\target\release\wow-cursors.exe` y funciona solo: la librería y los frames
-van embebidos en el `.exe` con `include_dir`, por eso el zip no lleva la carpeta `assets/`.
+van embebidos en el `.exe` con `include_dir`.
 
-Tests y formato, lo mismo que corre el CI:
-
-```powershell
-cargo test --manifest-path app/Cargo.toml
-cargo fmt --manifest-path app/Cargo.toml --check
-cargo clippy --manifest-path app/Cargo.toml -- -D warnings
-```
-
-La suite combina **tests unitarios** (formato `.cur`/`.ani`, validación de la librería y del mapeo,
-comparación de versiones) con **tests de integración de la CLI** que corren el binario de verdad
-(`--version`, `--help`, `--list`, `--export`, argumentos inválidos y `config.json` corrupta).
-
-Para armar el zip de release:
-
-```powershell
-pwsh -NoProfile -File tools/package.ps1
-```
-
-Compila en release y arma `dist\wow-cursors-<versión>-win64.zip` con el `.exe`, el README, la
-licencia, `docs/` y `SHA256SUMS.txt`, más el `SHA256SUMS.txt` del zip en `dist/`. La versión sale de
-`app/Cargo.toml`. Opciones: `-SkipBuild` (usa el `.exe` ya compilado), `-DryRun` (muestra lo que haría
-sin escribir nada), `-Version x.y.z` (empaqueta otra versión sin tocar `app/Cargo.toml`) y `-OutDir
-<carpeta>` (cambia el destino). Anda en PowerShell 7 y en Windows PowerShell 5.1 (en 5.1 usá
-`powershell` en lugar de `pwsh`).
-
-El CI (`.github/workflows/ci.yml`) corre en cada push y PR a `main`, sobre `windows-latest`: formato,
-clippy, tests, build release y sube el `.exe` como artifact `wow-cursors-win64`. En los tags `v*`, el
-workflow de release genera el zip con su SHA-256 y publica la versión en GitHub Releases.
+Tests, formato, clippy, empaquetado del zip y workflows de CI/release están explicados en
+**[docs/BUILD.md](docs/BUILD.md)**.
 
 ## Estructura del repo
 
 ```
 wow-cursors/
-├─ app/                 app en Rust/egui: src/, assets/library.json y assets/frames/
+├─ app/                 app en Rust/egui: src/, assets/library.json y assets/fonts/
 ├─ app/tests/           tests de integración de la CLI (Rust)
-├─ docs/                imágenes del README y ROLES.md (guía de los 17 roles)
-├─ tools/               scripts de generación, verificación y empaquetado
+├─ docs/                USAGE.md, BUILD.md, ROLES.md, CHANGELOG.md y las imágenes del README
+├─ docs/licenses/       avisos de licencia de las dependencias (tabla de crates)
+├─ tools/               scripts de generación, verificación, capturas y empaquetado
 ├─ pack/                pack original de .cur/.ani (legado: la app no lo usa)
 ├─ png/                 PNG fuente descargados de Wowpedia
 ├─ css/                 estilos de cursors-4u para el arte animado
-├─ preview/             contact sheets de los cursores
+├─ preview/             contact sheets e informes de auditoría (local, fuera de git)
 ├─ dist/                zips de release (fuera de git)
 └─ .github/workflows/   CI y release de GitHub Actions
 ```
 
-## Fuentes y créditos
+## Fuentes, créditos y licencias
 
 - **Arte de Blizzard**: los cursores salen de los íconos de cursor del cliente de World of Warcraft,
   publicados por la comunidad en **Wowpedia/Fandom** (*Category:WoW_Icons:_Cursor*, unos 170 PNG). Se
   usa el estado "on" del ícono cuando aplica.
 - **Animados alternativos**: 7 cursores animados de **cursors-4u.com** (sección World of Warcraft),
   elegidos para los roles donde el juego no tiene animación.
-- **Dibujados**: el I-beam dorado y el cursor de prohibido se dibujaron en la paleta del juego. Los
-  resize vertical y horizontal son recortes del cursor **Mover**.
+- **Arte propio**: el I-beam dorado y el cursor de prohibido se armaron en la paleta del juego (el
+  Prohibido usa el disco `unknown2` como base). Los resize vertical y horizontal son recortes del
+  cursor **Mover**.
 - Los cursores de resize diagonales son arte de **WoD** y la mira es de **Cata**: son anacronismos
   conscientes, elegidos porque son los que mejor se leen en Windows.
-- **Código**: MIT © 2026 jjmilano. Ver `LICENSE`.
-- **Aviso**: el arte de terceros (Blizzard y cursors-4u) **no** está cubierto por la licencia MIT, que
-  aplica solo al código. Este es un proyecto fan, no comercial y no afiliado a Blizzard Entertainment.
-  World of Warcraft y sus íconos son propiedad de Blizzard. Detalle en
-  [LICENSE → Arte de terceros](LICENSE#arte-de-terceros).
+- **Fuentes**: la app embebe **Cinzel** y **Lato** (SIL Open Font License 1.1) y las fuentes por
+  defecto de egui/epaint (Hack, Noto Emoji, Ubuntu Light, emoji-icon-font) con sus propias licencias.
+- **Código**: MIT © 2026 jjmilano. Ver [`LICENSE`](LICENSE).
+
+Los textos completos de las licencias de fuentes y dependencias están en
+[`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) (va en el zip junto con `licenses/`), y la tabla
+completa de crates está en [`docs/licenses/CRATES.md`](docs/licenses/CRATES.md).
+
+> **Aviso**: el arte de terceros (Blizzard y cursors-4u) **no** está cubierto por la licencia MIT,
+> que aplica solo al código. Este es un proyecto fan, no comercial y no afiliado a Blizzard
+> Entertainment. World of Warcraft y sus íconos son propiedad de Blizzard. Detalle en
+> [LICENSE → Arte de terceros](LICENSE#arte-de-terceros).
 
 Gracias a Wowpedia/Fandom y a cursors-4u por mantener ese material disponible.
 
 ## Estado y roadmap
 
-**v1.3.0** es una versión de robustez: restaurar con confirmación y sin sorpresas, backup con fecha,
-escrituras atómicas, update check opcional, accesibilidad y teclado, hotspots corregidos, `.ani` con
-delays bien redondeados, CLI con códigos de salida y tests de integración. Sobre la base de v1.2.0: los
-17 roles, 48 cursores, la interfaz en tres columnas con preview, presets, chips con el estado real del
-registro, backup y restauración, reparación, import por drag&drop, export y autostart opcional.
-
-Historial corto:
-
-- **v1.0**: el pack de `.cur`/`.ani` y el instalador por script.
-- **v1.1**: la app en Rust/egui y los recomendados por rol.
-- **v1.2**: rediseño de la interfaz en tres columnas, presets, estado real del registro,
-  backup/restaurar, reparar, import/export, autostart, update check, multi-tamaño y CI.
-- **v1.3**: restauración segura, backup con fecha, escrituras atómicas, update check con opt-out,
-  accesibilidad y teclado, hotspots corregidos, CLI más estricta y tests de integración.
+La app cubre los 17 roles y el pack de 48 cursores, con presets, backup/restauración, import/export,
+autostart, chequeo de actualizaciones y CLI. Los cambios de cada versión están en
+[`docs/CHANGELOG.md`](docs/CHANGELOG.md); la versión que tenés se ve en el pie de la app o con
+`--version`.
 
 Ideas para más adelante: firmar el `.exe` para evitar SmartScreen, actualización integrada que baje y
 reemplace el binario, borrar cursores importados desde la UI, más presets y más arte, y traducción de
 la interfaz.
+
+## Licencia
+
+MIT © 2026 jjmilano ([LICENSE](LICENSE)). El arte de terceros y las fuentes embebidas tienen sus
+propios avisos: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

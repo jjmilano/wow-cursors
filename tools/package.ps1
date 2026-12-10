@@ -4,9 +4,11 @@
 
 .DESCRIPTION
   Compila app/ en modo release (salvo -SkipBuild), arma un stage reproducible en
-  dist/wow-cursors-<ver>-win64/ con el exe, README.md, LICENSE y docs/ (si existen,
-  sin docs/ui), genera SHA256SUMS.txt, comprime el stage a zip, lo borra y verifica
-  el resultado.
+  dist/wow-cursors-<ver>-win64/ con el exe, README.md, LICENSE, THIRD-PARTY-NOTICES.md,
+  docs/ (sin docs/ui) y licenses/ (las OFL de las fuentes embebidas), genera
+  SHA256SUMS.txt, comprime el stage a zip, lo borra y verifica el resultado: que el
+  zip tenga todo lo obligatorio, que no se cuele nada de desarrollo ni de mockups y
+  que el SHA256SUMS.txt de adentro coincida con el hash del exe del zip.
 
   La version sale de app/Cargo.toml; -Version la pisa (util para empaquetar un
   build concreto sin editar el manifest). -OutDir cambia el destino (por default
@@ -98,12 +100,24 @@ function Test-ItemKind {
     return (Test-Path -LiteralPath $Path -PathType Leaf)
 }
 
-# Contenido del paquete: el exe es obligatorio; el resto se incluye si existe.
+# Contenido del paquete. Ahora todo es obligatorio: si falta una pieza el release
+# no sale (antes README/LICENSE/docs eran opcionales y el zip podia quedar cojo).
 $plan = @()
-$plan += [pscustomobject]@{ Name = "wow-cursors.exe"; Source = $exe;                          Kind = "file"; Required = $true  }
-$plan += [pscustomobject]@{ Name = "README.md";       Source = (Join-Path $repo "README.md");  Kind = "file"; Required = $false }
-$plan += [pscustomobject]@{ Name = "LICENSE";         Source = (Join-Path $repo "LICENSE");    Kind = "file"; Required = $false }
-$plan += [pscustomobject]@{ Name = "docs";            Source = (Join-Path $repo "docs");       Kind = "dir";  Required = $false }
+$plan += [pscustomobject]@{ Name = "wow-cursors.exe";      Source = $exe;                                              Kind = "file"; Required = $true }
+$plan += [pscustomobject]@{ Name = "README.md";            Source = (Join-Path $repo "README.md");                      Kind = "file"; Required = $true }
+$plan += [pscustomobject]@{ Name = "LICENSE";              Source = (Join-Path $repo "LICENSE");                        Kind = "file"; Required = $true }
+$plan += [pscustomobject]@{ Name = "THIRD-PARTY-NOTICES.md"; Source = (Join-Path $repo "THIRD-PARTY-NOTICES.md");       Kind = "file"; Required = $true }
+$plan += [pscustomobject]@{ Name = "docs";                 Source = (Join-Path $repo "docs");                           Kind = "dir";  Required = $true }
+
+# Licencias de las fuentes embebidas: Cinzel y Lato son OFL-1.1 y la licencia
+# obliga a distribuir su texto junto al binario (P0-2 del audit be-quality).
+# Viajan en licenses/ dentro del zip, ademas de estar citadas en
+# THIRD-PARTY-NOTICES.md.
+$fontLicenses = @()
+$fontsDir = Join-Path $app "assets\fonts"
+foreach ($name in @("OFL-Cinzel.txt", "OFL-Lato.txt")) {
+    $fontLicenses += [pscustomobject]@{ Name = $name; Source = (Join-Path $fontsDir $name) }
+}
 
 Write-Host "== wow-cursors: empaquetado =="
 Write-Host "  repo:    $repo"
@@ -136,11 +150,20 @@ if ($DryRun) {
         Write-Host ("       - {0,-16} <- {1}  [{2}]" -f $item.Name, $item.Source, $state)
     }
     Write-Host "       (de docs/ se excluye docs/ui)"
+    Write-Host "       ademas, en licenses/:"
+    foreach ($lic in $fontLicenses) {
+        if (Test-Path -LiteralPath $lic.Source -PathType Leaf) {
+            $state = "existe"
+        } else {
+            $state = "FALTA (obligatorio)"
+        }
+        Write-Host ("       - licenses/{0} <- {1}  [{2}]" -f $lic.Name, $lic.Source, $state)
+    }
     Write-Host "  5. escribir $stage\SHA256SUMS.txt (hash SHA256 de wow-cursors.exe)"
     Write-Host "  6. comprimir stage -> $zip"
     Write-Host "  7. borrar el stage"
     Write-Host "  8. escribir $zipSums (hash SHA256 del zip)"
-    Write-Host "  9. verificar que el zip existe y pesa mas de 1 MB"
+    Write-Host "  9. verificar el zip: entradas obligatorias, nada de desarrollo, tamano y SHA256SUMS interno"
     Write-Host "[DRY-RUN] OK: no se modifico nada."
     exit 0
 }
@@ -205,6 +228,19 @@ foreach ($item in $plan) {
     }
 }
 
+# --- Licencias de fuentes (OFL) -----------------------------------------------
+# Van en licenses/ para cumplir con la OFL: el texto de la licencia tiene que
+# viajar con la distribucion del binario que embebe las fuentes.
+$licensesStage = Join-Path $stage "licenses"
+New-Item -ItemType Directory -Force -Path $licensesStage | Out-Null
+foreach ($lic in $fontLicenses) {
+    if (-not (Test-Path -LiteralPath $lic.Source -PathType Leaf)) {
+        throw "Falta la licencia obligatoria de fuente: $($lic.Source)"
+    }
+    Copy-Item -LiteralPath $lic.Source -Destination (Join-Path $licensesStage $lic.Name)
+    Write-Host "   + licenses/$($lic.Name)"
+}
+
 # --- SHA256SUMS del stage -----------------------------------------------------
 $stagedExe = Join-Path $stage "wow-cursors.exe"
 $exeHash = (Get-FileHash -LiteralPath $stagedExe -Algorithm SHA256).Hash
@@ -240,11 +276,68 @@ Write-Host "-> SHA256 zip: $zipHash"
 Write-Host "   checksum escrito en: $zipSums"
 
 # --- Verificacion final -------------------------------------------------------
+# Se valida el zip entero, no solo que exista: contenido obligatorio, ausencia de
+# archivos de desarrollo y coherencia del SHA256SUMS.txt interno (es lo que el
+# usuario usa para verificar la descarga).
 if (-not (Test-Path -LiteralPath $zip -PathType Leaf)) {
     throw "Verificacion fallo: no existe el zip $zip"
 }
 if ($zipItem.Length -le 1MB) {
     throw ("Verificacion fallo: el zip pesa {0:N0} bytes (se esperaba mas de 1 MB)" -f $zipItem.Length)
+}
+
+# System.IO.Compression viene cargado en PS 7; en Windows PowerShell 5.1 hay que
+# cargar el assembly a mano. Las entradas se guardan con '/' como separador.
+if (-not ("System.IO.Compression.ZipFile" -as [type])) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+}
+
+$checkDir = Join-Path ([System.IO.Path]::GetTempPath()) ("wow-cursors-verify-" + [guid]::NewGuid().ToString("N"))
+try {
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+    try {
+        $entries = @($archive.Entries | ForEach-Object { $_.FullName -replace '\\', '/' })
+    } finally {
+        $archive.Dispose()
+    }
+
+    $requiredEntries = @(
+        "wow-cursors.exe",
+        "README.md",
+        "LICENSE",
+        "THIRD-PARTY-NOTICES.md",
+        "SHA256SUMS.txt",
+        "docs/ROLES.md",
+        "licenses/OFL-Cinzel.txt",
+        "licenses/OFL-Lato.txt"
+    )
+    $missing = @($requiredEntries | Where-Object { $entries -notcontains $_ })
+    if ($missing.Count -gt 0) {
+        throw ("Verificacion fallo: faltan en el zip: " + ($missing -join ", "))
+    }
+
+    # Nada de fuentes de la app, tooling ni mockups del rediseño: el zip es para
+    # usuarios finales.
+    $forbidden = @($entries | Where-Object {
+        $_ -match '^(preview/|app/|tools/|docs/ui/)' -or $_ -like "*.pdb"
+    })
+    if ($forbidden.Count -gt 0) {
+        throw ("Verificacion fallo: el zip no debe incluir: " + ($forbidden -join ", "))
+    }
+
+    # SHA256SUMS.txt de adentro tiene que apuntar al exe del zip con su hash real.
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $checkDir)
+    $innerSum = (Get-Content -LiteralPath (Join-Path $checkDir "SHA256SUMS.txt") -Raw).Trim()
+    if ($innerSum -notmatch '^([0-9A-Fa-f]{64})\s{2}wow-cursors\.exe$') {
+        throw "Verificacion fallo: SHA256SUMS.txt del zip tiene formato inesperado: '$innerSum'"
+    }
+    $innerExeHash = (Get-FileHash -LiteralPath (Join-Path $checkDir "wow-cursors.exe") -Algorithm SHA256).Hash
+    if ($matches[1].ToUpperInvariant() -ne $innerExeHash) {
+        throw ("Verificacion fallo: SHA256SUMS.txt no coincide con el exe del zip ({0} vs {1})" -f $matches[1], $innerExeHash)
+    }
+    Write-Host "-> verificacion del zip OK: $($entries.Count) entradas, SHA256SUMS.txt coincide con el exe"
+} finally {
+    if (Test-Path -LiteralPath $checkDir) { Remove-Item -LiteralPath $checkDir -Recurse -Force }
 }
 
 Write-Host ""

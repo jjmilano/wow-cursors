@@ -1,0 +1,59 @@
+# Configuración de cargo-deny para wow-cursors.
+#
+# Se corre en CI (job "deny" de ci.yml) y a mano con:
+#   cargo deny --manifest-path app/Cargo.toml check advisories bans licenses sources
+#
+# Criterio: el producto es un binario Windows x64 que embebe fuentes OFL/MIT y
+# crates permisivos. Cualquier licencia copyleft fuerte (GPL/LGPL/AGPL) tiene que
+# hacer fallar el check; hoy ninguna queda expuesta porque todas las deps
+# copyleft están en un OR con una licencia permisiva.
+#
+# El audit de la ola v1.4.0 (preview/ui/design/reports/be-quality.md, §5.2-5.4)
+# es la referencia de este archivo: 373 paquetes en el lock, todos permisivos.
+
+[advisories]
+# Por default (cargo-deny 0.22) los "unmaintained" de dependencias transitivas
+# son solo un warning de scope workspace. Lo subimos a "all" a propósito: si
+# aparece un crate sin mantenimiento en el árbol queremos enterarnos y decidir
+# explícitamente (ignorarlo con razón o reemplazarlo).
+unmaintained = "all"
+
+# Los tres advisories del audit son unmaintained de la cadena Linux-only de
+# accesskit/zbus (no existen en el grafo efectivo del binario Windows, que usa
+# accesskit_windows). Se ignoran con justificación y fecha de revisión: pasado
+# 2027-06-30 el ignore deja de valer y el check falla para forzar el rechequeo.
+ignore = [
+    { id = "RUSTSEC-2026-0370", reason = "zvariant 5.15.1 (unmaintained): solo entra por accesskit/zbus en Linux, no se linkea en el binario Windows. Revisado 2026-12-10; rechequear antes de 2027-06-30.", expiry = "2027-06-30" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names 4.3.5 (unmaintained): solo entra por accesskit/zbus en Linux, no se linkea en el binario Windows. Revisado 2026-12-10; rechequear antes de 2027-06-30.", expiry = "2027-06-30" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive 5.15.1 (unmaintained): solo entra por accesskit/zbus en Linux, no se linkea en el binario Windows. Revisado 2026-12-10; rechequear antes de 2027-06-30.", expiry = "2027-06-30" },
+]
+
+[licenses]
+# Allow-list explícita: solo licencias permisivas. Si una dep nueva trae una
+# licencia distinta, el check falla y hay que decidir a mano.
+allow = [
+    "0BSD",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "ISC",
+    "MIT",
+    "OFL-1.1",          # fuentes Cinzel/Lato y las default de epaint (Noto Emoji)
+    "Ubuntu-font-1.0",  # Ubuntu-Light de epaint_default_fonts
+    "Unicode-3.0",      # unicode-ident y similares
+    "Unlicense",
+    "Zlib",
+]
+
+[bans]
+# No prohibimos duplicados (un binario puede tener dos versiones de un crate),
+# pero sí queremos verlos en el log para ir limpiando deuda.
+multiple-versions = "warn"
+
+[sources]
+# Solo crates.io y los git pinneados que declare el lock: nada de registries
+# alternativos ni URLs git sueltas.
+unknown-registry = "deny"
+unknown-git = "deny"
