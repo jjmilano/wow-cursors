@@ -290,8 +290,8 @@
       "desc": "La mano que WoW muestra cuando algo se puede clickear (WotLK).",
       "group": "wow",
       "hotspot": [
-        3,
-        2
+        7,
+        3
       ],
       "delay": 120,
       "animated": false,
@@ -306,8 +306,8 @@
       "desc": "La misma mano, con un pulso de brillo como al pasar el mouse por un enlace.",
       "group": "wow",
       "hotspot": [
-        3,
-        2
+        7,
+        3
       ],
       "delay": 140,
       "animated": true,
@@ -326,8 +326,8 @@
       "desc": "Versión con brillo de la mano abierta.",
       "group": "wow",
       "hotspot": [
-        2,
-        1
+        7,
+        3
       ],
       "delay": 120,
       "animated": false,
@@ -342,8 +342,8 @@
       "desc": "Versión chica de la mano abierta (WoD).",
       "group": "wow",
       "hotspot": [
-        6,
-        5
+        12,
+        6
       ],
       "delay": 120,
       "animated": false,
@@ -454,8 +454,8 @@
       "desc": "Cursor de cambio de tamaño con marco biselado.",
       "group": "wow",
       "hotspot": [
-        16,
-        16
+        0,
+        0
       ],
       "delay": 120,
       "animated": false,
@@ -659,7 +659,7 @@
     {
       "id": "fishing",
       "label": "Pescar",
-      "desc": "Caña de pescar.",
+      "desc": "Anzuelo de pesca.",
       "group": "wow",
       "hotspot": [
         0,
@@ -771,7 +771,7 @@
     {
       "id": "buy",
       "label": "Comprar",
-      "desc": "Tienda.",
+      "desc": "Tienda. Mismo arte que Bolsa.",
       "group": "wow",
       "hotspot": [
         0,
@@ -822,8 +822,8 @@
       "desc": "Cerrar o abrir.",
       "group": "wow",
       "hotspot": [
-        16,
-        16
+        0,
+        0
       ],
       "delay": 120,
       "animated": false,
@@ -838,8 +838,8 @@
       "desc": "Cursor genérico de WoW.",
       "group": "wow",
       "hotspot": [
-        16,
-        16
+        0,
+        0
       ],
       "delay": 120,
       "animated": false,
@@ -854,8 +854,8 @@
       "desc": "Marcar un lugar en el mapa (SL).",
       "group": "wow",
       "hotspot": [
-        16,
-        16
+        0,
+        0
       ],
       "delay": 120,
       "animated": false,
@@ -886,8 +886,8 @@
       "desc": "Anillo de WoW + barra diagonal (WoW no tiene cursor de prohibido).",
       "group": "custom",
       "hotspot": [
-        16,
-        16
+        0,
+        0
       ],
       "delay": 120,
       "animated": false,

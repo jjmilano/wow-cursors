@@ -72,6 +72,10 @@ pub struct Backup {
     pub default_name: String,
     #[serde(default)]
     pub values: BTreeMap<String, String>,
+    /// Fecha en que se capturó el backup (ISO-8601 UTC, ej. `2026-12-09T22:15:00Z`).
+    /// Ausente en configs viejas: en ese caso se conserva y no se recaptura.
+    #[serde(default)]
+    pub captured_at: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -99,15 +103,10 @@ pub struct Frame {
     pub px: Vec<u8>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Status {
+    #[default]
     Idle,
     Ok,
     Err,
-}
-
-impl Default for Status {
-    fn default() -> Self {
-        Status::Idle
-    }
 }

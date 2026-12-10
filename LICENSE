@@ -22,7 +22,24 @@ SOFTWARE.
 
 ---
 
-World of Warcraft and all related cursor artwork are copyright Blizzard
-Entertainment. This is a non-commercial fan project, not affiliated with or
-endorsed by Blizzard. The MIT license above covers the code (Rust app and
-Python tooling), not Blizzard's artwork.
+## Arte de terceros
+
+La licencia MIT de arriba cubre **solo el código** (la app en Rust y el tooling en
+Python). Los cursores que incluye el proyecto son arte de terceros y no están
+cubiertos por esa licencia:
+
+- **World of Warcraft (Blizzard Entertainment)**: los cursores basados en el juego
+  usan arte de Blizzard, incluidos los derivados (crossfades, recortes, el guante
+  con orbes y el cursor Prohibido, que parte del disco genérico del cliente).
+  World of Warcraft y sus íconos son propiedad de Blizzard Entertainment. Este es
+  un proyecto fan, no comercial, sin afiliación ni respaldo de Blizzard.
+- **cursors-4u**: los siete cursores animados `4u-*` provienen de cursors-4u.com
+  (sección World of Warcraft). Crédito a sus autores; se incluyen como
+  alternativa para uso personal.
+- **Dibujados por el proyecto**: los dos cursores dibujados en la paleta del juego
+  (`custom-ibeam` y la barra diagonal de `custom-no`) son obra del proyecto; la
+  base de `custom-no` es arte de Blizzard.
+
+El arte se incluye solo para uso personal y sin fines comerciales. Si sos titular
+de alguno de estos derechos y querés que se retire material, abrí un issue en el
+repositorio.

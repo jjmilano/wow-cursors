@@ -36,15 +36,15 @@ def pulse2(name, t_steps=(1.0,0.62,0.30,0.62,1.0), delay=140):
 W = [
  ("gauntlet","Guante de WoW","El cursor clasico de WoW desde Vanilla.",'wow',"gauntlet",(1,1),None),
  ("gauntlet-cast","Guante casteando","Glow azul: en WoW aparece mientras casteas una skill.",'wow',"gauntlet cast",(1,1),"pulse"),
- ("openhand","Mano abierta","La mano de 'esto se puede clickear' (WotLK).",'wow',"openhand",(3,2),None),
- ("openhand-pulse","Mano abierta alt","La misma mano, encendiedose y apagandose como al hacer hover.",'wow',"openhand",(3,2),"pulse2"),
- ("openhand-glow","Mano abierta brillante","Version glow de la mano abierta.",'wow',"openhandglow",(2,1),None),
- ("openhand-small","Mano chica","Version chica de la mano abierta (WoD).",'wow',"small-openhand",(6,5),None),
+ ("openhand","Mano abierta","La mano de 'esto se puede clickear' (WotLK).",'wow',"openhand",(7,3),None),
+ ("openhand-pulse","Mano abierta alt","La misma mano, encendiedose y apagandose como al hacer hover.",'wow',"openhand",(7,3),"pulse2"),
+ ("openhand-glow","Mano abierta brillante","Version glow de la mano abierta.",'wow',"openhandglow",(7,3),None),
+ ("openhand-small","Mano chica","Version chica de la mano abierta (WoD).",'wow',"small-openhand",(12,6),None),
  ("crosshairs","Mira","Anillo dorado: apuntar a un lugar del suelo (Cata).",'wow',"crosshairs",(16,16),None),
  ("cursormove","Mover","Las 4 flechas de mover (Vanilla).",'wow',"cursormove",(16,16),None),
  ("size-left","Flecha diagonal 1","Flecha de resize ↗↙ (WoD).",'wow',"sizeleft",(16,16),None),
  ("size-right","Flecha diagonal 2","Flecha de resize ↖↘ (WoD).",'wow',"sizeright",(16,16),None),
- ("size-panel","Panel de resize","Cursor de resize con marco biselado.",'wow',"size",(16,16),None),
+ ("size-panel","Panel de resize","Cursor de resize con marco biselado.",'wow',"size",(0,0),None),
  ("quest-done","Signo de pregunta","Entregar mision: te falta volver al NPC.",'wow',"questdone",(0,0),None),
  ("quest-start","Signo de exclamacion","Mision nueva disponible.",'wow',"quest",(0,0),None),
  ("quest-interact","Interactuar con mision","Objeto de mision.",'wow',"quest interact",(0,0),None),
@@ -64,12 +64,12 @@ W = [
  ("repair","Reparar","Reparar equipo.",'wow',"repair",(0,0),None),
  ("flight","Ruta de vuelo","Maestro de vuelo (gryphon).",'wow',"flight",(0,0),None),
  ("hearth","Piedra de hogar","Volver a la taberna.",'wow',"hearth",(0,0),None),
- ("buy","Comprar","Tienda.",'wow',"buy",(0,0),None),
+ ("buy","Comprar","Tienda. Mismo arte que Bolsa.",'wow',"buy",(0,0),None),
  ("sell","Vender","Vender items.",'wow',"sell",(0,0),None),
  ("bag","Bolsa","Inventario.",'wow',"bag",(0,0),None),
- ("lock","Candado","Cerrado / abrir.",'wow',"lock",(16,16),None),
- ("unknown2","Disco dorado","Cursor generico de WoW.",'wow',"unknown2",(16,16),None),
- ("map-pin","Pin de mapa","Marcar un lugar en el mapa (SL).",'wow',"Map pin",(16,16),None),
+ ("lock","Candado","Cerrado / abrir.",'wow',"lock",(0,0),None),
+ ("unknown2","Disco dorado","Cursor generico de WoW.",'wow',"unknown2",(0,0),None),
+ ("map-pin","Pin de mapa","Marcar un lugar en el mapa (SL).",'wow',"Map pin",(0,0),None),
 ]
 
 entries = []
@@ -89,7 +89,7 @@ d = _ID.Draw(no_im)
 d.line([(6,6),(26,26)], fill=(14,10,4,255), width=6)
 d.line([(8.5,8.5),(23.5,23.5)], fill=(255,209,0,255), width=3)
 entries.append(dict(id="custom-no", label="Prohibido", desc="Anillo de WoW + barra diagonal (WoW no tiene cursor de prohibido).",
-                    group="custom", hotspot=[16,16], frames=[no_im], delay=120, animated=False))
+                    group="custom", hotspot=[0,0], frames=[no_im], delay=120, animated=False))
 
 # 4u animated arrows
 ARROWS = [("world-of-warcraft-pointer","Flecha animada 1 (pulso)"),

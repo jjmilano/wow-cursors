@@ -4,8 +4,14 @@
 
 .DESCRIPTION
   Compila app/ en modo release (salvo -SkipBuild), arma un stage reproducible en
-  dist/wow-cursors-<ver>-win64/ con el exe, README.md, LICENSE y docs/ (si existen),
-  genera SHA256SUMS.txt, comprime el stage a zip, lo borra y verifica el resultado.
+  dist/wow-cursors-<ver>-win64/ con el exe, README.md, LICENSE y docs/ (si existen,
+  sin docs/ui), genera SHA256SUMS.txt, comprime el stage a zip, lo borra y verifica
+  el resultado.
+
+  La version sale de app/Cargo.toml; -Version la pisa (util para empaquetar un
+  build concreto sin editar el manifest). -OutDir cambia el destino (por default
+  dist/ en la raiz del repo) y sirve para probar el empaquetado sin pisar un
+  release ya publicado.
 
   Todas las rutas se derivan de $PSScriptRoot: funciona desde cualquier cwd.
   Es idempotente: se puede correr las veces que haga falta.
@@ -23,7 +29,9 @@
 [CmdletBinding()]
 param(
     [switch]$SkipBuild,
-    [switch]$DryRun
+    [switch]$DryRun,
+    [string]$Version,
+    [string]$OutDir
 )
 
 $ErrorActionPreference = "Stop"
@@ -33,9 +41,19 @@ $scriptDir = $PSScriptRoot
 if ([string]::IsNullOrEmpty($scriptDir)) { throw "No pude resolver \$PSScriptRoot" }
 $repo   = Split-Path -Parent $scriptDir
 $app    = Join-Path $repo "app"
-$dist   = Join-Path $repo "dist"
 $cargo  = Join-Path $app "Cargo.toml"
 $exe    = Join-Path $app "target\release\wow-cursors.exe"
+
+# Destino del paquete: dist/ del repo por default; -OutDir permite empaquetar a
+# otra carpeta (por ejemplo para probar sin tocar un release ya publicado).
+if ([string]::IsNullOrWhiteSpace($OutDir)) {
+    $dist = Join-Path $repo "dist"
+} elseif ([System.IO.Path]::IsPathRooted($OutDir)) {
+    $dist = $OutDir
+} else {
+    $dist = Join-Path $repo $OutDir
+}
+$dist = [System.IO.Path]::GetFullPath($dist)
 
 function Get-AppVersion {
     param([string]$ManifestPath)
@@ -58,7 +76,17 @@ function Get-AppVersion {
 }
 
 # --- Version y nombres --------------------------------------------------------
-$version = Get-AppVersion -ManifestPath $cargo
+if ([string]::IsNullOrWhiteSpace($Version)) {
+    $version = Get-AppVersion -ManifestPath $cargo
+    $versionSource = "app/Cargo.toml"
+} else {
+    $version = $Version.Trim()
+    $versionSource = "-Version"
+    $manifestVersion = Get-AppVersion -ManifestPath $cargo
+    if ($manifestVersion -ne $version) {
+        Write-Warning "La version pedida ($version) no coincide con app/Cargo.toml ($manifestVersion); empaqueto $version."
+    }
+}
 $stageName = "wow-cursors-$version-win64"
 $stage     = Join-Path $dist $stageName
 $zip       = Join-Path $dist "$stageName.zip"
@@ -79,10 +107,10 @@ $plan += [pscustomobject]@{ Name = "docs";            Source = (Join-Path $repo 
 
 Write-Host "== wow-cursors: empaquetado =="
 Write-Host "  repo:    $repo"
-Write-Host "  version: $version (de app/Cargo.toml)"
+Write-Host "  version: $version (de $versionSource)"
 Write-Host "  stage:   $stage"
 Write-Host "  zip:     $zip"
-if ($SkipBuild) { Write-Host "  build:   omitido (-SkipBuild)" } else { Write-Host "  build:   cargo build --release" }
+if ($SkipBuild) { Write-Host "  build:   omitido (-SkipBuild)" } else { Write-Host "  build:   cargo build --release --locked" }
 
 if ($DryRun) {
     Write-Host ""
@@ -91,7 +119,7 @@ if ($DryRun) {
     if ($SkipBuild) {
         Write-Host "  1. build: omitido (-SkipBuild)"
     } else {
-        Write-Host "  1. compilar: cargo build --release (en $app)"
+        Write-Host "  1. compilar: cargo build --release --locked (en $app)"
     }
     Write-Host "  2. borrar stage previo si existe: $stage"
     Write-Host "  3. crear stage: $stage"
@@ -107,6 +135,7 @@ if ($DryRun) {
         }
         Write-Host ("       - {0,-16} <- {1}  [{2}]" -f $item.Name, $item.Source, $state)
     }
+    Write-Host "       (de docs/ se excluye docs/ui)"
     Write-Host "  5. escribir $stage\SHA256SUMS.txt (hash SHA256 de wow-cursors.exe)"
     Write-Host "  6. comprimir stage -> $zip"
     Write-Host "  7. borrar el stage"
@@ -119,12 +148,12 @@ if ($DryRun) {
 # --- Build --------------------------------------------------------------------
 if (-not $SkipBuild) {
     Write-Host ""
-    Write-Host "-> cargo build --release"
+    Write-Host "-> cargo build --release --locked"
     Push-Location $app
     try {
-        & cargo build --release
+        & cargo build --release --locked
         if ($LASTEXITCODE -ne 0) {
-            throw "cargo build --release fallo (exit code $LASTEXITCODE)"
+            throw "cargo build --release --locked fallo (exit code $LASTEXITCODE)"
         }
     } finally {
         Pop-Location
@@ -146,6 +175,9 @@ if (Test-Path -LiteralPath $zip) {
     Remove-Item -LiteralPath $zip -Force
 }
 
+if (-not (Test-Path -LiteralPath $dist -PathType Container)) {
+    New-Item -ItemType Directory -Force -Path $dist | Out-Null
+}
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 Write-Host "-> stage: $stage"
 
@@ -162,6 +194,15 @@ foreach ($item in $plan) {
         Copy-Item -LiteralPath $item.Source -Destination (Join-Path $stage $item.Name)
     }
     Write-Host "   + $($item.Name)"
+
+    # docs/ui son mockups y research del rediseño: no van al paquete.
+    if ($item.Kind -eq "dir" -and $item.Name -eq "docs") {
+        $docsUi = Join-Path (Join-Path $stage $item.Name) "ui"
+        if (Test-Path -LiteralPath $docsUi -PathType Container) {
+            Remove-Item -LiteralPath $docsUi -Recurse -Force
+            Write-Host "   (excluido docs/ui del paquete)"
+        }
+    }
 }
 
 # --- SHA256SUMS del stage -----------------------------------------------------
@@ -211,3 +252,4 @@ Write-Host "OK: paquete generado"
 Write-Host "  zip:    $($zipItem.FullName)"
 Write-Host ("  tamano: {0:N2} MB" -f ($zipItem.Length / 1MB))
 Write-Host "  sha256: $zipHash"
+Write-Host "  sums:   $zipSums"

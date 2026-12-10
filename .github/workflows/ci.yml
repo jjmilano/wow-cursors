@@ -1,11 +1,29 @@
 name: CI
 
+# Gate obligatorio para cada push/PR a main.
+#
+# Compila y testea en Windows x64 (MSVC) con la toolchain fija de
+# rust-toolchain.toml. El exe que se publica como artifact sale de este job,
+# no del build GNU que se usa en desarrollo.
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un push nuevo sobre la misma rama/PR cancela el run anterior: el resultado
+# viejo ya no importa.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
 
 jobs:
   build:
@@ -17,26 +35,42 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Toolchain Rust (stable + rustfmt)
-        uses: dtolnay/rust-toolchain@stable
+      # La action lee rust-toolchain.toml (version + components: rustfmt, clippy).
+      # El cache lo maneja el paso siguiente, con key por Cargo.lock.
+      - name: Toolchain Rust (desde rust-toolchain.toml)
+        uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
-          components: rustfmt
+          cache: false
+          # El gate de warnings es clippy con -D warnings; build/tests solo avisan.
+          build-warnings: warn
 
-      - name: Cache de Cargo
-        uses: Swatinem/rust-cache@v2
+      - name: Cache de Cargo y target
+        uses: actions/cache@v4
         with:
-          workspaces: app
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            app/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('app/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
 
-      - name: Formato (cargo fmt --check)
-        run: cargo fmt --manifest-path app/Cargo.toml --check
+      - name: Formato (cargo fmt --all --check)
+        run: cargo fmt --all --manifest-path app/Cargo.toml --check
+
+      - name: Lints (cargo clippy -D warnings)
+        run: cargo clippy --manifest-path app/Cargo.toml --all-targets --locked -- -D warnings
 
       - name: Tests (cargo test)
-        run: cargo test --manifest-path app/Cargo.toml
+        run: cargo test --manifest-path app/Cargo.toml --locked
 
       - name: Build release
-        run: cargo build --release --manifest-path app/Cargo.toml
+        run: cargo build --manifest-path app/Cargo.toml --release --locked
 
+      # En PRs no se publica artifact: solo en push a main o en tags.
       - name: Subir exe release
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         uses: actions/upload-artifact@v4
         with:
           name: wow-cursors-win64

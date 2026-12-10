@@ -1,18 +1,24 @@
 //! Tests de integracion del CLI de WoW Cursors.
 //!
 //! Corren el binario real (env!("CARGO_BIN_EXE_wow-cursors")) y verifican
-//! "--version", "--help" y "--export". Nunca corren "--apply" ni "--restore",
-//! asi que no tocan el registro de Windows.
+//! "--version", "-V", "--help", "-h", "--list" y "--export", ademas del manejo
+//! de argumentos desconocidos y de una config.json corrupta. Nunca corren
+//! "--apply" ni "--restore", asi que no escriben en el registro de Windows (a
+//! lo sumo lo leen, para que --list muestre el estado real).
 //!
-//! Cada ejecucion usa un APPDATA temporal para no depender de la config del
-//! usuario (la app lee de ahi config.json), y cada test trabaja en su propio
-//! directorio temporal, que se borra (best effort) al terminar.
+//! Cada ejecucion usa un APPDATA y un LOCALAPPDATA temporales (unicos por test)
+//! para no depender de la config ni de la carpeta de cursores del usuario: la
+//! app lee config.json de APPDATA\WoWCursors y los .cur de
+//! LOCALAPPDATA\Microsoft\Windows\Cursors. El directorio temporal se borra
+//! (best effort) al terminar.
 
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output};
+use std::process::{Command, Output, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::{Duration, Instant};
 
 const BIN: &str = env!("CARGO_BIN_EXE_wow-cursors");
 const MANIFEST_DIR: &str = env!("CARGO_MANIFEST_DIR");
@@ -49,15 +55,66 @@ impl Drop for TempDir {
     }
 }
 
-/// Corre el binario con APPDATA apuntando a un directorio temporal (para que la
-/// app no lea la configuracion real del usuario).
+/// Corre el binario con APPDATA y LOCALAPPDATA apuntando a un directorio
+/// temporal (para que la app no lea la configuracion ni la carpeta de cursores
+/// reales del usuario).
+///
+/// Tiene timeout propio: un comando de CLI nunca deberia colgarse, y si por un
+/// bug abre la GUI (por ejemplo, un argumento desconocido), el test falla con
+/// un mensaje claro en vez de dejar colgado el job de CI.
 fn run(args: &[&str], appdata: &Path) -> Output {
-    Command::new(BIN)
+    const TIMEOUT: Duration = Duration::from_secs(60);
+
+    let mut child = Command::new(BIN)
         .args(args)
         .env("APPDATA", appdata)
+        .env("LOCALAPPDATA", appdata)
         .current_dir(MANIFEST_DIR)
-        .output()
-        .unwrap_or_else(|e| panic!("no pude ejecutar {} {:?}: {}", BIN, args, e))
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap_or_else(|e| panic!("no pude ejecutar {} {:?}: {}", BIN, args, e));
+
+    let mut child_stdout = child.stdout.take().expect("stdout sin pipe");
+    let mut child_stderr = child.stderr.take().expect("stderr sin pipe");
+    let stdout_thread = std::thread::spawn(move || {
+        let mut buf = Vec::new();
+        let _ = child_stdout.read_to_end(&mut buf);
+        buf
+    });
+    let stderr_thread = std::thread::spawn(move || {
+        let mut buf = Vec::new();
+        let _ = child_stderr.read_to_end(&mut buf);
+        buf
+    });
+
+    let start = Instant::now();
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) => {}
+            Err(e) => panic!("no pude esperar al proceso {:?}: {}", args, e),
+        }
+        if start.elapsed() > TIMEOUT {
+            let _ = child.kill();
+            let _ = child.wait();
+            panic!(
+                "{} {:?} no termino en {} s: quedo colgado (¿abrio la GUI en vez de hacer CLI?)",
+                BIN,
+                args,
+                TIMEOUT.as_secs()
+            );
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    };
+
+    let stdout = stdout_thread.join().expect("el thread de stdout paniqueo");
+    let stderr = stderr_thread.join().expect("el thread de stderr paniqueo");
+    Output {
+        status,
+        stdout,
+        stderr,
+    }
 }
 
 fn stdout_of(out: &Output) -> String {
@@ -283,7 +340,15 @@ fn help_lists_all_cli_flags() {
         "la ayuda no muestra la version; {}",
         describe(&out)
     );
-    for flag in ["--apply", "--restore", "--list", "--export", "--version"] {
+    // "--force" tiene que estar documentado en la ayuda (plan C5).
+    for flag in [
+        "--apply",
+        "--restore",
+        "--list",
+        "--export",
+        "--version",
+        "--force",
+    ] {
         assert!(
             stdout.contains(flag),
             "la ayuda no menciona {}; {}",
@@ -521,5 +586,218 @@ fn export_to_file_path_reports_error_without_panicking() {
         stderr_of(&out).contains("ERROR"),
         "esperaba \"ERROR\" en stderr; {}",
         describe(&out)
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 7. -V y -h: los atajos cortos de --version y --help
+// ---------------------------------------------------------------------------
+
+#[test]
+fn short_flags_work_like_long_flags() {
+    let tmp = TempDir::new();
+
+    let out = run(&["-V"], &tmp.join("appdata"));
+    assert_eq!(
+        exit_code(&out),
+        0,
+        "-V deberia salir con 0; {}",
+        describe(&out)
+    );
+    let expected = format!("WoW Cursors v{}", package_version());
+    assert!(
+        stdout_of(&out).contains(&expected),
+        "esperaba {:?} en -V; {}",
+        expected,
+        describe(&out)
+    );
+
+    let out = run(&["-h"], &tmp.join("appdata"));
+    assert_eq!(
+        exit_code(&out),
+        0,
+        "-h deberia salir con 0; {}",
+        describe(&out)
+    );
+    let stdout = stdout_of(&out);
+    for flag in ["--apply", "--restore", "--list", "--export"] {
+        assert!(
+            stdout.contains(flag),
+            "-h no menciona {}; {}",
+            flag,
+            describe(&out)
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 8. argumento desconocido: uso en stderr y exit 2 (nunca abre la GUI)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn unknown_argument_prints_usage_and_exits_2() {
+    let tmp = TempDir::new();
+    let out = run(&["--nope"], &tmp.join("appdata"));
+
+    assert_eq!(
+        exit_code(&out),
+        2,
+        "un argumento desconocido deberia salir con 2 (error de uso); {}",
+        describe(&out)
+    );
+    assert!(
+        stderr_of(&out).to_ascii_lowercase().contains("uso"),
+        "esperaba el texto de uso en stderr; {}",
+        describe(&out)
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 9. --list: los 17 roles de library.json, uno por linea y con su id
+// ---------------------------------------------------------------------------
+
+#[test]
+fn list_prints_all_seventeen_roles() {
+    let tmp = TempDir::new();
+    let out = run(&["--list"], &tmp.join("appdata"));
+    assert_eq!(
+        exit_code(&out),
+        0,
+        "--list deberia salir con 0; {}",
+        describe(&out)
+    );
+
+    let stdout = stdout_of(&out);
+    assert!(
+        stdout.to_ascii_uppercase().contains("ROL"),
+        "--list no muestra el encabezado de la tabla; {}",
+        describe(&out)
+    );
+
+    let library = library_info();
+    for role in &library.roles {
+        let found = stdout
+            .lines()
+            .any(|line| line.split_whitespace().next() == Some(role.id.as_str()));
+        assert!(
+            found,
+            "--list no incluye el rol {:?} al principio de una linea; {}",
+            role.id,
+            describe(&out)
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 10. --list lee la config: cada rol aparece con la entrada asignada
+// ---------------------------------------------------------------------------
+
+#[test]
+fn list_reads_assignments_from_config() {
+    let tmp = TempDir::new();
+    let appdata = tmp.join("appdata");
+    let cfg_dir = appdata.join("WoWCursors");
+    fs::create_dir_all(&cfg_dir).expect("no pude crear el directorio de config");
+
+    let library = library_info();
+    let assign: BTreeMap<String, String> = library
+        .roles
+        .iter()
+        .map(|role| (role.id.clone(), role.default.clone()))
+        .collect();
+    let config = serde_json::json!({ "assign": assign });
+    fs::write(
+        cfg_dir.join("config.json"),
+        serde_json::to_string_pretty(&config).expect("no pude serializar la config de prueba"),
+    )
+    .expect("no pude escribir config.json");
+
+    let out = run(&["--list"], &appdata);
+    assert_eq!(
+        exit_code(&out),
+        0,
+        "--list con config valida deberia salir con 0; {}",
+        describe(&out)
+    );
+
+    let stdout = stdout_of(&out);
+    for role in &library.roles {
+        assert!(
+            stdout.contains(&role.default),
+            "--list no muestra la entrada {:?} asignada al rol {:?}; {}",
+            role.default,
+            role.id,
+            describe(&out)
+        );
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 11. config.json corrupta: no crashea, se archiva como .json.bad y --list anda
+// ---------------------------------------------------------------------------
+
+#[test]
+fn list_survives_corrupt_config() {
+    let tmp = TempDir::new();
+    let appdata = tmp.join("appdata");
+    let cfg_dir = appdata.join("WoWCursors");
+    fs::create_dir_all(&cfg_dir).expect("no pude crear el directorio de config");
+
+    let corrupt = b"{ esto no es json valido";
+    let cfg = cfg_dir.join("config.json");
+    fs::write(&cfg, corrupt).expect("no pude escribir la config corrupta");
+
+    let out = run(&["--list"], &appdata);
+    assert_eq!(
+        exit_code(&out),
+        0,
+        "--list con config.json corrupta deberia salir con 0; {}",
+        describe(&out)
+    );
+    assert!(
+        stdout_of(&out).to_ascii_uppercase().contains("ROL"),
+        "--list no mostro la tabla con la config corrupta; {}",
+        describe(&out)
+    );
+
+    assert!(
+        !cfg.exists(),
+        "la config corrupta no deberia quedar en {}",
+        cfg.display()
+    );
+    let bad = cfg.with_extension("json.bad");
+    assert!(
+        bad.is_file(),
+        "no se archivo la config corrupta como {}",
+        bad.display()
+    );
+    assert_eq!(
+        fs::read(&bad).expect("no pude leer config.json.bad"),
+        corrupt,
+        "config.json.bad deberia conservar el contenido original"
+    );
+}
+
+// ---------------------------------------------------------------------------
+// 12. --list no modifica la config del usuario
+// ---------------------------------------------------------------------------
+
+#[test]
+fn list_does_not_write_config() {
+    let tmp = TempDir::new();
+    let appdata = tmp.join("appdata");
+    let out = run(&["--list"], &appdata);
+    assert_eq!(
+        exit_code(&out),
+        0,
+        "--list deberia salir con 0; {}",
+        describe(&out)
+    );
+
+    let cfg = appdata.join("WoWCursors").join("config.json");
+    assert!(
+        !cfg.exists(),
+        "--list no deberia crear {} (solo lee)",
+        cfg.display()
     );
 }

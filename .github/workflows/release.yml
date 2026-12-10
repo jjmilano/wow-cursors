@@ -1,0 +1,92 @@
+name: Release
+
+# Publica el zip y SHA256SUMS.txt del tag vX.Y.Z como GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    name: Release (Windows x64)
+    runs-on: windows-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # La action lee rust-toolchain.toml (version + components: rustfmt, clippy).
+      - name: Toolchain Rust (desde rust-toolchain.toml)
+        uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          cache: false
+          build-warnings: warn
+
+      - name: Cache de Cargo y target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            app/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('app/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Tests (cargo test)
+        run: cargo test --manifest-path app/Cargo.toml --locked
+
+      - name: Build release
+        run: cargo build --manifest-path app/Cargo.toml --release --locked
+
+      # El exe del release tiene que ser el MSVC compilado aca (no un build GNU
+      # local), y su version tiene que coincidir con el tag.
+      - name: Verificar version del binario
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = $env:GITHUB_REF_NAME
+          $version = (& .\app\target\release\wow-cursors.exe --version | Out-String).Trim()
+          Write-Host "tag: $tag / binario: $version"
+          if (-not $version.Contains($tag)) {
+            throw "el binario no coincide con el tag $tag ($version)"
+          }
+
+      - name: Empaquetar (tools/package.ps1 -SkipBuild)
+        shell: pwsh
+        run: pwsh -NoProfile -File tools/package.ps1 -SkipBuild
+
+      - name: Crear o actualizar el GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = $env:GITHUB_REF_NAME
+
+          $zips = @(Get-ChildItem -LiteralPath "dist" -Filter "*.zip" -File)
+          if ($zips.Count -ne 1) { throw "esperaba un solo zip en dist/, encontre $($zips.Count)" }
+          $sums = Join-Path "dist" "SHA256SUMS.txt"
+          if (-not (Test-Path -LiteralPath $sums -PathType Leaf)) { throw "falta $sums" }
+
+          $assets = @($zips[0].FullName, (Resolve-Path -LiteralPath $sums).Path)
+          Write-Host "assets: $($assets -join ', ')"
+
+          # Si el run se reintenta el release ya existe: se suben los assets con
+          # --clobber en vez de fallar.
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $assets --clobber
+          } else {
+            gh release create $tag $assets --title "WoW Cursors $tag" --generate-notes
+          }
+          if ($LASTEXITCODE -ne 0) { throw "gh fallo (exit $LASTEXITCODE)" }

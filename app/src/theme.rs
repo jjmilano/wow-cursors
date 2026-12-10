@@ -41,8 +41,9 @@ pub mod color {
     // Bordes.
     /// Separadores decorativos: nunca delimitan un control.
     pub const LINE: Color32 = Color32::from_rgb(0x3A, 0x34, 0x2B);
-    /// Bordes de tarjeta y de controles secundarios.
-    pub const LINE_STRONG: Color32 = Color32::from_rgb(0x55, 0x4C, 0x3D);
+    /// Bordes decorativos de tarjeta y separadores fuertes (>=3:1 sobre BG).
+    /// Para delimitar un control usá LINE_CONTROL.
+    pub const LINE_STRONG: Color32 = Color32::from_rgb(0x75, 0x6D, 0x5E);
     /// Único borde con 3:1 sobre todas las superficies: límites funcionales.
     pub const LINE_CONTROL: Color32 = Color32::from_rgb(0x82, 0x7B, 0x6E);
     /// Fondo de selección de texto.
@@ -55,16 +56,19 @@ pub mod color {
     pub const TEXT_2: Color32 = Color32::from_rgb(0xC9, 0xC2, 0xB5);
     /// Metadatos, ayudas, texto débil.
     pub const MUTED: Color32 = Color32::from_rgb(0xA3, 0x9B, 0x8E);
-    /// Aún más débil: placeholders y leyendas.
-    pub const FAINT: Color32 = Color32::from_rgb(0x8A, 0x82, 0x76);
+    /// Aún más débil: placeholders y leyendas (>=6:1 sobre SURFACE).
+    pub const FAINT: Color32 = Color32::from_rgb(0xA8, 0x9F, 0x92);
 
     // Acento.
     /// Marca, acción primaria, foco, selección, rombo de recomendado.
     pub const GOLD: Color32 = Color32::from_rgb(0xE0, 0xB8, 0x57);
     pub const GOLD_HOVER: Color32 = Color32::from_rgb(0xF0, 0xCD, 0x75);
     pub const GOLD_PRESSED: Color32 = Color32::from_rgb(0xB4, 0x90, 0x2F);
-    /// Dorado apagado para bordes, subrayados y detalles.
+    /// Dorado apagado para bordes, subrayados y detalles gráficos (>=3:1).
+    /// Para texto chico usá GOLD_TEXT.
     pub const GOLD_DIM: Color32 = Color32::from_rgb(0x8C, 0x73, 0x38);
+    /// Dorado legible como texto chico sobre cualquier superficie (>=8:1).
+    pub const GOLD_TEXT: Color32 = Color32::from_rgb(0xD9, 0xB4, 0x5F);
     /// Fondo tenue dorado (chip seleccionado, fila destacada).
     pub const GOLD_SOFT: Color32 = Color32::from_rgb(0x3A, 0x30, 0x1C);
     /// Texto sobre dorado.
@@ -75,8 +79,25 @@ pub mod color {
     pub const WARN: Color32 = Color32::from_rgb(0xE0, 0x8A, 0x3C);
     pub const ERR: Color32 = Color32::from_rgb(0xDD, 0x7B, 0x70);
     pub const INFO: Color32 = Color32::from_rgb(0x6C, 0x9F, 0xBB);
+    /// Texto de estado "activo" (>=4.5:1 sobre BG, SURFACE y RAISED).
+    pub const TEXT_OK: Color32 = Color32::from_rgb(0x7D, 0xBB, 0x8E);
+    /// Texto de estado "pendiente" / aviso (>=5:1 sobre todas las superficies).
+    pub const TEXT_WARN: Color32 = Color32::from_rgb(0xE0, 0x8A, 0x3C);
+    /// Texto de estado de error (>=4.5:1 sobre todas las superficies).
+    pub const TEXT_ERR: Color32 = Color32::from_rgb(0xDD, 0x7B, 0x70);
     /// Cruz del hotspot en el preview.
     pub const HOTSPOT: Color32 = Color32::from_rgb(0xE2, 0x59, 0x4E);
+
+    /// Color del texto de estado según el chip que devuelve `App::role_status`.
+    /// main.rs sigue devolviendo el texto; la traducción a token vive en el tema.
+    pub fn status_color(label: &str) -> Color32 {
+        match label {
+            "activo" => TEXT_OK,
+            "pendiente" => TEXT_WARN,
+            "no instalado" | "no está instalado" | "sin usar" => MUTED,
+            _ => MUTED,
+        }
+    }
 
     /// Sombra suave para cards y modales.
     pub fn soft_shadow() -> Shadow {
@@ -110,7 +131,9 @@ pub mod color {
         v.popup_shadow = soft_shadow();
         v.menu_corner_radius = CornerRadius::same(8);
         v.striped = false;
-        v.interact_cursor = Some(egui::CursorIcon::PointingHand);
+        // Sin cursor global: cada botón propio pide la manito y los TextEdit,
+        // scrollbars y campos de texto conservan su cursor nativo.
+        v.interact_cursor = None;
 
         v.selection = egui::style::Selection {
             bg_fill: color::SELECTION,
@@ -127,7 +150,7 @@ pub mod color {
 
         v.widgets.inactive.bg_fill = RAISED;
         v.widgets.inactive.weak_bg_fill = SURFACE;
-        v.widgets.inactive.bg_stroke = Stroke::new(1.0, LINE_STRONG);
+        v.widgets.inactive.bg_stroke = Stroke::new(1.0, LINE_CONTROL);
         v.widgets.inactive.fg_stroke = Stroke::new(1.0, TEXT);
         v.widgets.inactive.corner_radius = radius;
 
@@ -210,6 +233,26 @@ pub mod font {
         if let Some(stack) = fonts.families.get_mut(&FontFamily::Proportional) {
             stack.insert(0, "lato-regular".to_owned());
         }
+
+        // Las familias con nombre propio solo contienen las caras OFL: si un
+        // glifo no existe (p. ej. "…" en Cinzel) el texto no se dibujaría.
+        // Se les agrega al final el stack builtin de egui como fallback.
+        let proportional_fallback = fonts
+            .families
+            .get(&FontFamily::Proportional)
+            .cloned()
+            .unwrap_or_default();
+        let monospace_fallback = fonts
+            .families
+            .get(&FontFamily::Monospace)
+            .cloned()
+            .unwrap_or_default();
+        for family in [display(), body_bold()] {
+            if let Some(stack) = fonts.families.get_mut(&family) {
+                stack.extend(proportional_fallback.iter().cloned());
+                stack.extend(monospace_fallback.iter().cloned());
+            }
+        }
         fonts
     }
 }
@@ -226,7 +269,7 @@ pub mod size {
     pub const BODY: f32 = 13.0;
     pub const SMALL: f32 = 12.0;
     pub const CAPTION: f32 = 11.0;
-    pub const MICRO: f32 = 10.0;
+    pub const MICRO: f32 = 11.0;
     pub const MONO: f32 = 12.0;
 
     pub const DISPLAY_LH: f32 = 30.0;
@@ -237,7 +280,7 @@ pub mod size {
     pub const CAPTION_LH: f32 = 15.0;
 
     pub const DISPLAY_TRACK: f32 = 0.4;
-    pub const MICRO_TRACK: f32 = 0.7;
+    pub const MICRO_TRACK: f32 = 0.6;
 }
 
 // ---------------------------------------------------------------------------
@@ -251,12 +294,16 @@ pub mod metrics {
 
     pub const HEADER_H: f32 = 64.0;
     pub const FOOTER_H: f32 = 58.0;
+    /// Footer partido en dos filas para anchos compactos (<1120 pt).
+    pub const FOOTER_H_TWO_ROWS: f32 = 90.0;
     pub const RAIL_W: f32 = 360.0;
     pub const RAIL_W_COMPACT: f32 = 300.0;
     pub const DETAIL_W: f32 = 352.0;
     pub const DETAIL_W_COMPACT: f32 = 312.0;
 
     pub const ROW_H: f32 = 34.0;
+    /// Alto clickeable mínimo de un checkbox (>=24 px por accesibilidad).
+    pub const CHECK_H: f32 = 24.0;
     pub const TILE_W: f32 = 126.0;
     pub const TILE_H: f32 = 132.0;
     pub const TILE_ART: f32 = 84.0;
@@ -334,7 +381,7 @@ pub mod text {
             .line_height(Some(s::CAPTION_LH))
     }
 
-    /// Etiqueta en versalitas: Lato Bold 10, MUTED, tracking amplio. El
+    /// Etiqueta en versalitas: Lato Bold 11, MUTED, tracking amplio. El
     /// llamador pasa el texto ya en mayúsculas.
     pub fn micro(text: impl Into<String>) -> RichText {
         base(text, s::MICRO, f::body_bold())

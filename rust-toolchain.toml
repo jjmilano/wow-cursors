@@ -1,0 +1,6 @@
+# Toolchain fija del proyecto (una sola fuente de verdad para local y CI).
+# CI instala exactamente esta version en windows-latest (MSVC) y local usa el
+# host por defecto (GNU en este equipo); el codigo debe compilar con ambas.
+[toolchain]
+channel = "1.99.1"
+components = ["rustfmt", "clippy"]

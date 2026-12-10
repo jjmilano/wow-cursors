@@ -2,16 +2,20 @@
 
 Todos los scripts derivan la raíz del repo de `__file__` (no hay rutas
 absolutas hardcodeadas), así que se pueden correr desde cualquier directorio.
-Requieren Python 3 y Pillow, salvo `validate.py` y `verify.py`, que usan solo la stdlib.
+Requieren Python 3 y Pillow. `verify.py` usa solo la stdlib; `validate.py` usa Pillow si está
+instalado y, si no, un decodificador PNG interno (`--no-pillow`).
 
 ## Chequeo rápido
 
 | script | qué hace | cómo se corre |
 |---|---|---|
-| `validate.py` | Valida que `app/assets/library.json` sea consistente con `app/assets/frames/`: 17 roles con los ids de Windows, entries con ids únicos, frames existentes y de dimensiones correctas, hotspots dentro del frame, y referencias de roles y presets. Exit code 0 si está OK, 1 si hay errores. | `python tools/validate.py`<br>`python tools/validate.py ruta/a/library.json` |
+| `validate.py` | Valida que `app/assets/library.json` sea consistente con `app/assets/frames/`: 17 roles con los ids de Windows, entries con ids únicos, frames existentes y de dimensiones correctas, hotspots dentro del frame y sobre un píxel visible, frames byte-idénticos (ping-pong) y referencias de roles y presets. Exit code 0 si está OK, 1 si hay errores (los avisos no fallan). | `python tools/validate.py`<br>`python tools/validate.py ruta/a/library.json`<br>`python tools/validate.py --no-pillow` |
+
+| `rolemap.py` | Contact sheet de QA del mapeo: los 17 roles con el cursor, el hotspot marcado y una tira de frames. Escribe `preview/roles-final.png` y `preview/roles-final-2x.png`. | `python tools/rolemap.py` |
 
 Es el chequeo más rápido para saber si el arte y el JSON quedaron sincronizados
-(no hace falta abrir la app). Si el JSON no declara `width`/`height`, usa el
+(no hace falta abrir la app). El CI valida además el formato `.cur`/`.ani` y la CLI con
+`cargo test --manifest-path app/Cargo.toml`. Si el JSON no declara `width`/`height`, usa el
 default 32 de la app.
 
 Para verificar la instalación real en Windows (registro + archivos `.cur`/`.ani` de
@@ -29,7 +33,7 @@ Para verificar la instalación real en Windows (registro + archivos `.cur`/`.ani
 | `fix_hand.py` | Regenera el pulso de brillo de la mano (`openhand-pulse`). | `python tools/fix_hand.py` |
 | `add_recs.py` | Agrega `recs` (cursores recomendados por rol) al `library.json`. Idempotente. | `python tools/add_recs.py` |
 | `add_presets.py` | Agrega/refresca los presets de la librería (`clasico` y `suave`) a partir de los defaults de los roles. | `python tools/add_presets.py` |
-| `mkdocs.py` | Genera el banner y el GIF de demo del README (`docs/banner.png`, `docs/demo.gif`). | `python tools/mkdocs.py` |
+| `mkdocs.py` | Genera las imágenes del README: banner, GIF de demo y lámina de roles (`docs/banner.png`, `docs/demo.gif`, `docs/roles.png`). | `python tools/mkdocs.py`<br>`python tools/mkdocs.py banner` (o `demo`/`roles`) |
 | `mkicon.py` | Genera el icono de la app (`app/app-icon.png` y `.ico`) desde un frame. | `python tools/mkicon.py` |
 
 Orden para regenerar la librería de la app (después de `build.py`):
@@ -41,7 +45,7 @@ python tools/add_sizes.py
 python tools/fix_hand.py
 python tools/add_recs.py
 python tools/add_presets.py
-python tools/mkdocs.py        # opcional: banner + GIF del README
+python tools/mkdocs.py        # opcional: imágenes del README (banner, demo, roles)
 ```
 
 `make_assets.py` deja el JSON base y borra `frames/`; por eso los `add_*` van después.

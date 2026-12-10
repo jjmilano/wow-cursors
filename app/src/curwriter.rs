@@ -47,7 +47,7 @@ fn frame_dib(f: &Frame) -> Vec<u8> {
             img.extend_from_slice(&[f.px[p + 2], f.px[p + 1], f.px[p], f.px[p + 3]]);
         }
     }
-    let stride = ((f.w as usize + 31) / 32) * 4;
+    let stride = (f.w as usize).div_ceil(32) * 4;
     for y in (0..f.h as usize).rev() {
         let mut line = vec![0u8; stride];
         for x in 0..f.w as usize {
@@ -183,8 +183,10 @@ pub fn build_ani(frames: &[Frame], delays: &[u32], hx: u16, hy: u16, name: &str)
     put_u32(&mut anih, avg.max(1.0) as u32);
     put_u32(&mut anih, 1);
     let anih = chunk(b"anih", &anih);
-    // el chunk rate (y el rate de anih) va en jiffies (1/60 s), no en ms
-    let jiffy = |ms: u32| -> u32 { ((ms as u64 * 60) / 1000).max(1) as u32 };
+    // El chunk rate (y el rate de anih) va en jiffies (1/60 s), no en ms.
+    // Redondeamos al jiffy mas cercano: truncar hacia abajo hacia que toda la
+    // animacion corriera 8-13% mas rapido que el .ani original.
+    let jiffy = |ms: u32| -> u32 { ((ms as u64 * 60 + 500) / 1000).max(1) as u32 };
     let mut rate: Vec<u8> = Vec::new();
     for i in 0..n {
         let ms = if delays.is_empty() {
@@ -255,17 +257,18 @@ fn parse_dib(img: &[u8]) -> Result<Frame, String> {
     };
     // Cada fila del XOR se alinea a 4 bytes (DIB estandar); sin esto, un .cur
     // de 24bpp con ancho no multiple de 4 lee pixeles y mascara desfasados.
-    let xor_row = ((w * bytes_pp + 3) / 4) * 4;
+    let xor_row = (w * bytes_pp).div_ceil(4) * 4;
     let xor_size = xor_row * h;
     let xor = img
         .get(hdr..hdr + xor_size)
         .ok_or_else(|| "pixeles truncados".to_string())?;
-    let and_stride = ((w + 31) / 32) * 4;
+    let and_stride = w.div_ceil(32) * 4;
     let and = img.get(hdr + xor_size..hdr + xor_size + and_stride * h);
     // Muchos .cur 32bpp viejos traen alfa=0 y la transparencia solo en la mascara
     // AND. Si todos los alfa son 0, derivamos el alfa de la mascara: si no, el
     // cursor importado queda 100% transparente (invisible).
-    let legacy_alpha = bpp == 32 && and.is_some() && xor.chunks_exact(4).all(|c| c[3] == 0);
+    let legacy_alpha =
+        bpp == 32 && and.is_some() && xor.as_chunks::<4>().0.iter().all(|c| c[3] == 0);
     let mut px = vec![0u8; w * h * 4];
     for row in 0..h {
         let y = h - 1 - row;
@@ -336,7 +339,7 @@ fn parse_ani(bytes: &[u8]) -> Result<ParsedCursor, String> {
     let mut rates: Vec<u32> = Vec::new();
     let mut seq: Vec<u32> = Vec::new();
     let mut default_rate: u32 = 6;
-    fn chunks<'a>(b: &'a [u8], start: usize, end: usize) -> Vec<(&'a [u8], &'a [u8])> {
+    fn chunks(b: &[u8], start: usize, end: usize) -> Vec<(&[u8], &[u8])> {
         let mut out = Vec::new();
         let mut p = start;
         while p + 8 <= end && p + 8 <= b.len() {
@@ -354,12 +357,12 @@ fn parse_ani(bytes: &[u8]) -> Result<ParsedCursor, String> {
             // iDispRate esta en el offset 28 (en 24 esta nPlanes, que vale 1).
             default_rate = u32::from_le_bytes([body[28], body[29], body[30], body[31]]).max(1);
         } else if id == b"seq " {
-            for c in body.chunks_exact(4) {
-                seq.push(u32::from_le_bytes([c[0], c[1], c[2], c[3]]));
+            for c in body.as_chunks::<4>().0 {
+                seq.push(u32::from_le_bytes(*c));
             }
         } else if id == b"rate" {
-            for c in body.chunks_exact(4) {
-                rates.push(u32::from_le_bytes([c[0], c[1], c[2], c[3]]));
+            for c in body.as_chunks::<4>().0 {
+                rates.push(u32::from_le_bytes(*c));
             }
         } else if id == b"LIST" && body.len() >= 4 && &body[0..4] == b"fram" {
             for (sid, sbody) in chunks(body, 4, body.len()) {

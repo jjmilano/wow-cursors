@@ -79,7 +79,7 @@ add("NWPen", "Handwriting", "wow-pen", [ibeam], [], (16,16),
 
 # No -> unknown2 ring + slash
 no_im = art("unknown2", "on")
-add("No", "Unavailable", "wow-unavailable", [make_no(no_im)], [], (16,16),
+add("No", "Unavailable", "wow-unavailable", [make_no(no_im)], [], (0,0),
     "Pointer unknown2 on + barra diagonal", "WoW no tiene cursor de 'prohibido'; uso el anillo de unknown2 con la barra de prohibicion.", "custom")
 
 # SizeAll + SizeNS/WE + diagonals
@@ -98,13 +98,13 @@ add("SizeNESW", "Diagonal Resize 2", "wow-size-nesw", [art("sizeleft","on")], []
     "Pointer sizeleft on (WoD 6.1.0)", "La flecha ↗↙ autentica de resize de WoW.", "size")
 
 # Alternate
-add("UpArrow", "Alternate Select", "wow-alt", [art("small-openhand","on")], [], (6,5),
+add("UpArrow", "Alternate Select", "wow-alt", [art("small-openhand","on")], [], (12,6),
     "Pointer small-openhand on (WoD)", "La mano abierta chica: 'la mano que se abre'.", "core")
 
 # Hand / link
 ho, hn = art("openhand","off"), art("openhand","on")
 hand = [crossfade(ho, hn, t) for t in (1.0, 0.62, 0.30, 0.62, 1.0)]
-add("Hand", "Link Select", "wow-link", hand, [140]*len(hand), (3,2),
+add("Hand", "Link Select", "wow-link", hand, [140]*len(hand), (7,3),
     "Pointer openhand off/on en crossfade", "La manito de WoW. Se abre/ilumina igual que cuando pasas el mouse sobre algo interactivo.", "core")
 
 # Person
@@ -112,7 +112,7 @@ add("Person", "Person Select", "wow-person", [art("talk","on")], [], (0,0),
     "Pointer talk on (Vanilla)", "El globo de dialogo = persona/NPC con quien hablar.", "extra")
 
 # Pin
-add("Pin", "Location Select", "wow-pin", [art("Map pin","on")], [], (16,16),
+add("Pin", "Location Select", "wow-pin", [art("Map pin","on")], [], (0,0),
     "Pointer Map pin on (SL 9.0.1)", "Pin de mapa para seleccionar ubicacion.", "extra")
 
 manifest = {

@@ -156,16 +156,35 @@ pub fn load_config() -> crate::model::Config {
     }
 }
 
-/// Guarda config.json de forma atomica (tmp + rename) y devuelve el error si no pudo.
-/// Nunca borra un backup existente en disco: una instancia con backup viejo en
-/// memoria (o sin backup) no puede dejar sin backup a la app.
-pub fn try_save_config(cfg: &crate::model::Config) -> Result<(), String> {
+/// Nombre de archivo temporal unico por proceso e intento (dos instancias de la
+/// app no se pisan el tmp a mitad de la escritura).
+fn save_tmp_path(p: &Path) -> PathBuf {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
+    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let name = format!(
+        "{}.{}-{}-{}.tmp",
+        p.file_name()
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or_else(|| "config.json".to_string()),
+        std::process::id(),
+        n,
+        secs
+    );
+    p.with_file_name(name)
+}
+
+fn save_config_inner(cfg: &crate::model::Config, keep_disk_backup: bool) -> Result<(), String> {
     let p = config_path();
     if let Some(d) = p.parent() {
         std::fs::create_dir_all(d).map_err(|e| format!("no pude crear {}: {}", d.display(), e))?;
     }
     let mut to_write = cfg.clone();
-    if to_write.backup.is_none() {
+    if to_write.backup.is_none() && keep_disk_backup {
         if let Ok(raw) = std::fs::read_to_string(&p) {
             if let Ok(disk) = serde_json::from_str::<crate::model::Config>(&raw) {
                 if disk.backup.is_some() {
@@ -175,11 +194,27 @@ pub fn try_save_config(cfg: &crate::model::Config) -> Result<(), String> {
         }
     }
     let json = serde_json::to_string_pretty(&to_write).map_err(|e| e.to_string())?;
-    let tmp = p.with_extension("json.tmp");
+    let tmp = save_tmp_path(&p);
     std::fs::write(&tmp, json.as_bytes())
         .map_err(|e| format!("no pude escribir {}: {}", tmp.display(), e))?;
-    std::fs::rename(&tmp, &p).map_err(|e| format!("no pude reemplazar {}: {}", p.display(), e))?;
+    if let Err(e) = std::fs::rename(&tmp, &p) {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(format!("no pude reemplazar {}: {}", p.display(), e));
+    }
     Ok(())
+}
+
+/// Guarda config.json de forma atomica (tmp + rename) y devuelve el error si no pudo.
+/// Nunca borra un backup existente en disco: una instancia con backup viejo en
+/// memoria (o sin backup) no puede dejar sin backup a la app.
+pub fn try_save_config(cfg: &crate::model::Config) -> Result<(), String> {
+    save_config_inner(cfg, true)
+}
+
+/// Igual que try_save_config pero SI permite persistir backup=None. La usa solo
+/// "Restaurar Windows": ahi el backup se consumio y hay que borrarlo del disco.
+pub fn try_save_config_clearing_backup(cfg: &crate::model::Config) -> Result<(), String> {
+    save_config_inner(cfg, false)
 }
 
 pub fn save_config(cfg: &crate::model::Config) {
@@ -246,6 +281,10 @@ pub fn validate(lib: &Library) -> Vec<String> {
     if role_ids.len() != lib.roles.len() {
         errs.push("hay roles con id repetido".to_string());
     }
+    let preset_ids: BTreeSet<&str> = lib.presets.iter().map(|p| p.id.as_str()).collect();
+    if preset_ids.len() != lib.presets.len() {
+        errs.push("hay presets con id repetido".to_string());
+    }
     for r in &lib.roles {
         if !entry_ids.contains(r.default.as_str()) {
             errs.push(format!("rol {}: default '{}' no existe", r.id, r.default));
@@ -273,8 +312,29 @@ pub fn validate(lib: &Library) -> Vec<String> {
         if e.frames.is_empty() {
             errs.push(format!("cursor {}: sin frames", e.id));
         }
-        if e.nframes > 0 && e.nframes != e.frames.len() {
-            errs.push(format!("cursor {}: nframes no coincide con frames", e.id));
+        if e.nframes == 0 || e.nframes != e.frames.len() {
+            errs.push(format!(
+                "cursor {}: nframes ({}) no coincide con frames ({})",
+                e.id,
+                e.nframes,
+                e.frames.len()
+            ));
+        }
+        if !e.delays.is_empty() && e.delays.len() != e.frames.len() {
+            errs.push(format!(
+                "cursor {}: delays ({}) no coincide con frames ({})",
+                e.id,
+                e.delays.len(),
+                e.frames.len()
+            ));
+        }
+        // Dimensiones declaradas: el .cur/.ani que se genera las usa y Windows
+        // espera 1..=256 (curwriter tambien rechaza el resto).
+        if !(1..=256).contains(&e.width) || !(1..=256).contains(&e.height) {
+            errs.push(format!(
+                "cursor {}: tamaño declarado invalido ({}x{})",
+                e.id, e.width, e.height
+            ));
         }
         let w = e.width.max(1) as i32;
         let h = e.height.max(1) as i32;

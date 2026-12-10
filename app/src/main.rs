@@ -1,4 +1,4 @@
-// W// WoW Cursors - app de escritorio (Rust + egui)
+// WoW Cursors - app de escritorio (Rust + egui)
 // Elegí un cursor para cada rol de Windows, mirá cómo se ve y aplicalo con un clic.
 
 mod assets;
@@ -14,8 +14,21 @@ use model::{Config, Entry, Frame, Library, PresetDef, Status};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError};
+use std::time::{Duration, Instant};
 
 const REPO: &str = "jjmilano/wow-cursors";
+
+/// Límites del import de .cur/.ani: un archivo enorme o con cientos de frames
+/// podía dejar la app sin memoria y llenar la carpeta de usuario de basura.
+const MAX_IMPORT_BYTES: u64 = 8 * 1024 * 1024;
+const MAX_IMPORT_FRAMES: usize = 240;
+const MAX_IMPORT_PIXELS: usize = 4_000_000;
+/// Un backup con más de estos días se considera viejo: si el usuario no tiene
+/// aplicado nuestro esquema, se recaptura al arrancar.
+const BACKUP_MAX_AGE_DAYS: i64 = 30;
+
+/// Rol + entrada + frames cargados, para aplicar o exportar.
+type LoadedCursors = Vec<(model::RoleDef, Entry, Vec<Frame>)>;
 
 struct Tex {
     frames: Vec<TextureHandle>,
@@ -53,6 +66,11 @@ pub struct App {
     update_available: Option<String>,
     /// Primera vez que se abre la app (no hay config guardada).
     first_run: bool,
+    /// Momento en que toca el chequeo automático de actualizaciones (diferido 3 s
+    /// para no frenar el primer frame).
+    auto_check_at: Option<Instant>,
+    /// El chequeo en curso lo pidió el arranque: no pisa el status del usuario.
+    update_is_auto: bool,
 }
 
 fn frame_index(ctx: &egui::Context, n: usize, delay: u32) -> usize {
@@ -77,8 +95,8 @@ struct Installed {
 /// Compara el registro vivo con la libreria. Un rol cuenta como instalado solo si el
 /// archivo del registro existe Y su contenido es igual al que generaria la app ahora:
 /// asi un archivo de otra version (o de otro pack con el mismo nombre) no da falso "activo".
-fn compute_installed(lib: &Library, cfg: &Config) -> Installed {
-    let cur = winsys::read_current();
+fn compute_installed(lib: &Library, cfg: &Config) -> Result<Installed, String> {
+    let cur = winsys::read_current()?;
     let mut out = Installed::default();
     for role in &lib.roles {
         let path = cur.values.get(&role.id).cloned().unwrap_or_default();
@@ -114,7 +132,7 @@ fn compute_installed(lib: &Library, cfg: &Config) -> Installed {
             }
         }
     }
-    out
+    Ok(out)
 }
 
 /// Bytes del .cur/.ani que generaria la app para esa entrada (no escribe nada).
@@ -197,40 +215,61 @@ fn integrity_errors(lib: &Library) -> Vec<String> {
 }
 
 /// Vuelve atras los archivos tocados por do_apply si algo falla a mitad de camino.
-fn rollback_files(originals: &[(PathBuf, Option<Vec<u8>>)]) {
+/// Devuelve los errores del rollback: solo si esta vacio se le puede decir al
+/// usuario que sus cursores anteriores quedaron intactos.
+fn rollback_files(originals: &[(PathBuf, Option<Vec<u8>>)]) -> Vec<String> {
+    let mut errs = Vec::new();
     for (path, old) in originals {
-        match old {
-            Some(bytes) => {
-                let _ = std::fs::write(path, bytes);
-            }
-            None => {
-                let _ = std::fs::remove_file(path);
-            }
+        let res = match old {
+            Some(bytes) => std::fs::write(path, bytes),
+            None => std::fs::remove_file(path),
+        };
+        if let Err(e) = res {
+            errs.push(format!("{}: {}", path.display(), e));
         }
     }
+    errs
 }
 
-/// La ultima version publicada en GitHub, tolerando JSON pretty o compacto.
+/// Escribe un archivo de forma atómica: tmp único en el mismo directorio + rename.
+/// Un corte de luz a mitad de escritura deja el archivo viejo intacto, no uno a medias.
+fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    let dir = path.parent().unwrap_or_else(|| Path::new("."));
+    let name = path
+        .file_name()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_else(|| "cursor".to_string());
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let tmp = dir.join(format!("{}.{}-{}.tmp", name, std::process::id(), nanos));
+    std::fs::write(&tmp, bytes)
+        .map_err(|e| format!("no pude escribir {}: {}", tmp.display(), e))?;
+    if let Err(e) = std::fs::rename(&tmp, path) {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(format!("no pude reemplazar {}: {}", path.display(), e));
+    }
+    Ok(())
+}
+
+/// Respuesta minima de la API de GitHub que nos importa.
+#[derive(serde::Deserialize)]
+struct LatestRelease {
+    tag_name: String,
+}
+
+/// La ultima version publicada en GitHub. Parser estricto: si la respuesta no
+/// tiene tag_name preferimos avisar que inventar una version.
 fn parse_latest_tag(body: &str) -> Result<String, String> {
-    if let Ok(v) = serde_json::from_str::<serde_json::Value>(body) {
-        if let Some(tag) = v.get("tag_name").and_then(|t| t.as_str()) {
-            if !tag.is_empty() {
-                return Ok(tag.to_string());
-            }
-        }
+    let rel: LatestRelease =
+        serde_json::from_str(body).map_err(|e| format!("respuesta inesperada de GitHub: {}", e))?;
+    let tag = rel.tag_name.trim().to_string();
+    if tag.is_empty() {
+        Err("la última versión no tiene tag".to_string())
+    } else {
+        Ok(tag)
     }
-    for pat in ["\"tag_name\":\"", "\"tag_name\": \""] {
-        if let Some(i) = body.find(pat) {
-            let rest = &body[i + pat.len()..];
-            if let Some(j) = rest.find('"') {
-                let tag = &rest[..j];
-                if !tag.is_empty() {
-                    return Ok(tag.to_string());
-                }
-            }
-        }
-    }
-    Err("no encontré la última versión".to_string())
 }
 
 impl App {
@@ -248,8 +287,9 @@ impl App {
             );
             app.status_kind = Status::Err;
         }
+        // Chequeo automático: diferido 3 s para no frenar el primer frame.
         if app.cfg.check_updates {
-            app.start_update_check();
+            app.auto_check_at = Some(Instant::now() + Duration::from_secs(3));
         }
         app
     }
@@ -278,7 +318,37 @@ impl App {
             warnings.push(n);
         }
         warnings.extend(assets::validate(&lib));
-        let installed = compute_installed(&lib, &cfg);
+        // Esquema del registro + backup previo del usuario.
+        let cur = winsys::read_current();
+        let ours = match &cur {
+            Ok(c) => winsys::is_ours(c),
+            Err(e) => {
+                // No disfrazar el error de "no hay nada instalado".
+                warnings.push(format!("no pude leer el registro de cursores: {}", e));
+                false
+            }
+        };
+        let stale = cfg
+            .backup
+            .as_ref()
+            .is_some_and(|b| winsys::backup_is_stale(b, BACKUP_MAX_AGE_DAYS));
+        if !ours && (cfg.backup.is_none() || stale) {
+            match winsys::backup_candidate() {
+                Ok(Some(b)) => cfg.backup = Some(b),
+                Ok(None) => {}
+                Err(e) => warnings.push(format!(
+                    "no pude guardar el backup de tus cursores actuales: {}",
+                    e
+                )),
+            }
+        }
+        let installed = match compute_installed(&lib, &cfg) {
+            Ok(i) => i,
+            Err(e) => {
+                warnings.push(format!("no pude leer el registro de cursores: {}", e));
+                Installed::default()
+            }
+        };
         App {
             lib,
             cfg,
@@ -300,6 +370,8 @@ impl App {
             scrub: None,
             update_available: None,
             first_run: !assets::config_path().exists(),
+            auto_check_at: None,
+            update_is_auto: false,
         }
     }
 
@@ -354,12 +426,20 @@ impl App {
     }
 
     fn refresh_installed(&mut self) {
-        let installed = compute_installed(&self.lib, &self.cfg);
-        self.installed = installed;
+        match compute_installed(&self.lib, &self.cfg) {
+            Ok(i) => self.installed = i,
+            Err(e) => {
+                // No asumir "nada instalado" en silencio: si el registro no se
+                // puede leer, el estado real es desconocido.
+                self.installed = Installed::default();
+                self.status = format!("No pude leer el registro de cursores de Windows: {}", e);
+                self.status_kind = Status::Err;
+            }
+        }
     }
 
     /// Carga todos los frames de todos los roles, o devuelve la lista de errores.
-    fn load_all(&self) -> Result<Vec<(model::RoleDef, Entry, Vec<Frame>)>, Vec<String>> {
+    fn load_all(&self) -> Result<LoadedCursors, Vec<String>> {
         let problems = integrity_errors(&self.lib);
         if !problems.is_empty() {
             return Err(problems);
@@ -447,45 +527,112 @@ impl App {
             .iter()
             .map(|(role, name, _)| (role.clone(), dir.join(name).to_string_lossy().to_string()))
             .collect();
-        // 2) Escribir los nuevos sin borrar los viejos; guardamos los bytes
-        //    anteriores para poder volver atras si algo falla.
+        // 2) Antes de tocar el disco: leer los bytes previos de todos los destinos.
+        //    Si uno no se puede leer, abortamos sin haber escrito nada (rollback
+        //    sin datos podria borrar un archivo que el usuario todavia usa).
         let mut originals: Vec<(PathBuf, Option<Vec<u8>>)> = Vec::new();
-        let mut errs: Vec<String> = Vec::new();
-        for (_, name, data) in &planned {
+        for (_, name, _) in &planned {
             let path = dir.join(name);
-            let old = if path.exists() {
-                std::fs::read(&path).ok()
+            if path.exists() {
+                match std::fs::read(&path) {
+                    Ok(old) => originals.push((path, Some(old))),
+                    Err(e) => {
+                        self.status = format!(
+                            "No apliqué nada: no pude leer el cursor actual {} ({}).",
+                            path.display(),
+                            e
+                        );
+                        self.status_kind = Status::Err;
+                        return;
+                    }
+                }
             } else {
-                None
+                originals.push((path, None));
+            }
+        }
+        // 3) Escribir los nuevos (atomicos, sin borrar los viejos) y guardar los
+        //    bytes anteriores para poder volver atras si algo falla.
+        let mut errs: Vec<String> = Vec::new();
+        for ((_, name, data), (path, _)) in planned.iter().zip(originals.iter()) {
+            let path = if path.parent() == Some(dir.as_path()) {
+                path.clone()
+            } else {
+                dir.join(name)
             };
-            originals.push((path.clone(), old));
-            if let Err(e) = std::fs::write(&path, data) {
-                errs.push(format!("{}: {}", path.display(), e));
+            if let Err(e) = atomic_write(&path, data) {
+                errs.push(e);
+                break;
             }
         }
         if !errs.is_empty() {
-            rollback_files(&originals);
-            self.status = format!("Aplicación cancelada: {}", errs.join("; "));
+            let rerrs = rollback_files(&originals);
+            self.status = if rerrs.is_empty() {
+                format!(
+                    "Aplicación cancelada: {}. No quedó nada a medias.",
+                    errs.join("; ")
+                )
+            } else {
+                format!(
+                    "Error al aplicar: {}. Además no pude restaurar {} archivo(s): {}.",
+                    errs.join("; "),
+                    rerrs.len(),
+                    rerrs.join("; ")
+                )
+            };
             self.status_kind = Status::Err;
             return;
         }
-        // 3) Backup del esquema previo y config guardada ANTES de escribir el registro.
+        // 4) Backup del esquema previo y config guardada ANTES de escribir el registro.
         if self.cfg.backup.is_none() {
-            self.cfg.backup = winsys::backup_candidate();
+            match winsys::backup_candidate() {
+                Ok(b) => self.cfg.backup = b,
+                Err(e) => {
+                    let rerrs = rollback_files(&originals);
+                    self.status = format!(
+                        "No apliqué nada: no pude guardar el backup de tus cursores actuales ({}).{}",
+                        e,
+                        if rerrs.is_empty() {
+                            String::new()
+                        } else {
+                            format!(" Además no pude restaurar: {}.", rerrs.join("; "))
+                        }
+                    );
+                    self.status_kind = Status::Err;
+                    return;
+                }
+            }
         }
         if let Err(e) = assets::try_save_config(&self.cfg) {
-            rollback_files(&originals);
-            self.status = format!("No apliqué nada: no pude guardar la config ({}).", e);
+            let rerrs = rollback_files(&originals);
+            self.status = format!(
+                "No apliqué nada: no pude guardar la config ({}).{}",
+                e,
+                if rerrs.is_empty() {
+                    String::new()
+                } else {
+                    format!(" Además no pude restaurar: {}.", rerrs.join("; "))
+                }
+            );
             self.status_kind = Status::Err;
             return;
         }
-        // 4) Registro. Si Windows no lo acepta, los cursores viejos siguen intactos.
-        if let Err(e) = winsys::write_scheme(&paths) {
-            rollback_files(&originals);
-            self.status = format!(
-                "No apliqué nada: Windows no aceptó el registro ({}). Tus cursores anteriores siguen intactos.",
-                e
-            );
+        // 5) Registro. La escritura es transaccional: si Windows no la acepta, el
+        //    registro queda como estaba y volvemos atras nuestros archivos.
+        if let Err(e) = winsys::write_scheme_tx(&paths) {
+            let rerrs = rollback_files(&originals);
+            self.status = if rerrs.is_empty() {
+                format!(
+                    "No apliqué nada: Windows no aceptó el registro ({}). Tus cursores anteriores siguen intactos.",
+                    e
+                )
+            } else {
+                format!(
+                    "Error: Windows no aceptó el registro ({}); además no pude restaurar {} archivo(s): {}.",
+                    e,
+                    rerrs.len(),
+                    rerrs.join("; ")
+                )
+            };
             self.status_kind = Status::Err;
             return;
         }
@@ -533,59 +680,111 @@ impl App {
         }
     }
 
-    /// "Restaurar Windows" desde la UI: si no hay backup y el esquema activo es el
-    /// nuestro, pide confirmacion (antes borraba el esquema sin avisar).
+    /// "Restaurar Windows" desde la UI: SIEMPRE pide confirmación (antes, con
+    /// backup, restauraba directo sin preguntar).
     fn request_restore(&mut self) {
-        if self.cfg.backup.is_some() {
-            self.do_restore_now();
-            return;
-        }
-        if !self.our_scheme_active() {
+        if self.cfg.backup.is_none() && !self.our_scheme_active() {
             self.status =
                 "No hay nada que restaurar: la app no aplicó ningún esquema todavía.".to_string();
             self.status_kind = Status::Idle;
             return;
         }
         self.confirm_restore = true;
-        self.status = "Restaurar Windows sin backup deja los punteros por defecto: confirmá abajo."
-            .to_string();
+        self.status = if self.cfg.backup.is_some() {
+            "Vas a volver a tu esquema anterior de Windows. Confirmá abajo.".to_string()
+        } else {
+            "Restaurar Windows sin backup deja los punteros por defecto: confirmá abajo."
+                .to_string()
+        };
         self.status_kind = Status::Idle;
     }
 
     fn our_scheme_active(&self) -> bool {
-        self.cfg.last_applied == winsys::SCHEME_NAME
-            || winsys::read_current().default_name == winsys::SCHEME_NAME
+        if self.cfg.last_applied == winsys::SCHEME_NAME {
+            return true;
+        }
+        winsys::read_current()
+            .map(|c| c.default_name == winsys::SCHEME_NAME)
+            .unwrap_or(false)
     }
 
     fn do_restore_now(&mut self) {
+        // 1) Apagar autostart primero: si quedara activo, al iniciar sesión se
+        //    reaplicaría el esquema que estamos por borrar. Se consulta el
+        //    registro además de la config cacheada por si quedó desincronizada.
+        if self.cfg.autostart || winsys::autostart_enabled() {
+            if let Err(e) = winsys::set_autostart(false) {
+                self.status = format!(
+                    "No restauré nada: no pude apagar \"Reaplicar al iniciar sesión\" ({}).",
+                    e
+                );
+                self.status_kind = Status::Err;
+                return;
+            }
+            self.cfg.autostart = false;
+        }
+        // 2) Con backup: validar que esté completo ANTES de tocar el registro.
+        let had_backup = self.cfg.backup.is_some();
         let res = match self.cfg.backup.clone() {
-            Some(b) => winsys::restore_backup(&b),
-            None => winsys::clear_scheme(),
+            Some(b) => {
+                let mut missing: Vec<String> = Vec::new();
+                for p in std::iter::once(&b.default_name).chain(b.values.values()) {
+                    let p = p.trim();
+                    if p.is_empty() {
+                        continue;
+                    }
+                    let expanded = winsys::expand_env_vars(p);
+                    let path = Path::new(&expanded);
+                    let ok = path.exists()
+                        && std::fs::metadata(path)
+                            .map(|m| m.len() > 0)
+                            .unwrap_or(false);
+                    if !ok {
+                        missing.push(expanded);
+                    }
+                }
+                if !missing.is_empty() {
+                    self.status = format!(
+                        "El backup está incompleto: faltan {} archivo(s) ({}). No toqué nada.",
+                        missing.len(),
+                        missing.join(", ")
+                    );
+                    self.status_kind = Status::Err;
+                    return;
+                }
+                winsys::restore_backup_tx(&b)
+            }
+            None => winsys::clear_scheme_tx(),
         };
         match res {
-            Ok(_) => {
+            Ok(()) => {
                 let ok = winsys::apply();
+                // El backup ya se consumió: lo borramos del disco para que no
+                // reaparezca al reabrir la app.
+                self.cfg.backup = None;
                 self.cfg.last_applied.clear();
-                if let Err(e) = assets::try_save_config(&self.cfg) {
+                self.refresh_installed();
+                if let Err(e) = assets::try_save_config_clearing_backup(&self.cfg) {
                     self.status = format!("Restaurado, pero no pude guardar la config: {}", e);
                     self.status_kind = Status::Err;
                     return;
                 }
-                self.refresh_installed();
-                self.status = if ok {
-                    if self.cfg.backup.is_some() {
-                        "Restaurado a tu esquema anterior.".to_string()
-                    } else {
-                        "Restaurado a los cursores de Windows.".to_string()
+                self.status = match (ok, had_backup) {
+                    (true, true) => "Windows volvió a tus cursores anteriores.".to_string(),
+                    (true, false) => "Windows volvió a los punteros por defecto.".to_string(),
+                    (false, true) => {
+                        "Restaurado en el registro (Windows no recargó los cursores).".to_string()
                     }
-                } else {
-                    "Restaurado en el registro (Windows no recargó los cursores).".to_string()
+                    (false, false) => {
+                        "Limpieza hecha, pero Windows no recargó los cursores.".to_string()
+                    }
                 };
                 self.status_kind = if ok { Status::Ok } else { Status::Err };
             }
             Err(e) => {
-                self.status = format!("Error: {}", e);
+                self.status = format!("No se pudo restaurar: {}", e);
                 self.status_kind = Status::Err;
+                self.refresh_installed();
             }
         }
     }
@@ -601,7 +800,14 @@ impl App {
             return;
         }
         let dir = winsys::cursors_dir();
-        let cur = winsys::read_current();
+        let cur = match winsys::read_current() {
+            Ok(c) => c,
+            Err(e) => {
+                self.status = format!("No reparé nada: no pude leer el registro ({}).", e);
+                self.status_kind = Status::Err;
+                return;
+            }
+        };
         let keep: HashSet<String> = cur
             .values
             .values()
@@ -641,15 +847,18 @@ impl App {
 
     fn set_autostart(&mut self, enabled: bool) {
         match winsys::set_autostart(enabled) {
-            Ok(_) => {
+            Ok(()) => {
                 self.cfg.autostart = enabled;
-                assets::save_config(&self.cfg);
                 self.status = if enabled {
                     "Reaplicaré tu esquema al iniciar sesión.".to_string()
                 } else {
                     "No reaplicaré más al iniciar sesión.".to_string()
                 };
                 self.status_kind = Status::Ok;
+                if let Err(e) = assets::try_save_config(&self.cfg) {
+                    self.status = format!("{} (no pude guardar la config: {})", self.status, e);
+                    self.status_kind = Status::Err;
+                }
             }
             Err(e) => {
                 self.status = format!("No pude cambiar el inicio automático: {}", e);
@@ -666,7 +875,14 @@ impl App {
             .unwrap_or_else(|| role_id.to_string());
         if let Some(d) = def {
             self.cfg.assign.insert(role_id.to_string(), d);
-            assets::save_config(&self.cfg);
+            if let Err(e) = assets::try_save_config(&self.cfg) {
+                self.status = format!(
+                    "{} volvió a su cursor por defecto, pero no pude guardar la config: {}",
+                    label, e
+                );
+                self.status_kind = Status::Err;
+                return;
+            }
             if self.pending_count() == 0 {
                 self.status.clear();
                 self.status_kind = Status::Ok;
@@ -687,7 +903,7 @@ impl App {
                 applied += 1;
             }
         }
-        assets::save_config(&self.cfg);
+        let save_err = assets::try_save_config(&self.cfg).err();
         let skipped = p.assign.len().saturating_sub(applied);
         if applied == 0 {
             self.status = format!(
@@ -708,10 +924,32 @@ impl App {
             self.status = format!("Preset '{}' cargado. Apretá Aplicar.", p.label);
             self.status_kind = Status::Idle;
         }
+        if let Some(e) = save_err {
+            self.status = format!("{} No pude guardar la config: {}", self.status, e);
+            self.status_kind = Status::Err;
+        }
     }
 
     /// Importa un .cur/.ani del usuario y lo deja elegible en "Dibujados".
     fn import_path(&mut self, path: &Path) {
+        match std::fs::metadata(path) {
+            Ok(m) if m.len() > MAX_IMPORT_BYTES => {
+                self.status = format!(
+                    "{} es demasiado grande ({:.1} MB); el máximo es {} MB.",
+                    path.display(),
+                    m.len() as f64 / (1024.0 * 1024.0),
+                    MAX_IMPORT_BYTES / (1024 * 1024)
+                );
+                self.status_kind = Status::Err;
+                return;
+            }
+            Ok(_) => {}
+            Err(e) => {
+                self.status = format!("No pude leer {}: {}", path.display(), e);
+                self.status_kind = Status::Err;
+                return;
+            }
+        }
         let bytes = match std::fs::read(path) {
             Ok(b) => b,
             Err(e) => {
@@ -728,6 +966,58 @@ impl App {
                 return;
             }
         };
+        // Límites: un archivo manipulado no debe colgar la app ni llenar el disco.
+        if parsed.frames.is_empty() {
+            self.status = format!("{} no tiene ningún frame.", path.display());
+            self.status_kind = Status::Err;
+            return;
+        }
+        if parsed.frames.len() > MAX_IMPORT_FRAMES {
+            self.status = format!(
+                "{} tiene {} frames; el máximo es {}.",
+                path.display(),
+                parsed.frames.len(),
+                MAX_IMPORT_FRAMES
+            );
+            self.status_kind = Status::Err;
+            return;
+        }
+        let mut total_px: usize = 0;
+        for f in &parsed.frames {
+            if f.w == 0 || f.h == 0 || f.w > 256 || f.h > 256 {
+                self.status = format!(
+                    "{} tiene un frame de {}x{} (máximo 256x256).",
+                    path.display(),
+                    f.w,
+                    f.h
+                );
+                self.status_kind = Status::Err;
+                return;
+            }
+            let px = (f.w as usize).saturating_mul(f.h as usize);
+            if f.px.len() != px.saturating_mul(4) {
+                self.status = format!(
+                    "{} tiene un frame corrupto ({}x{}, {} bytes).",
+                    path.display(),
+                    f.w,
+                    f.h,
+                    f.px.len()
+                );
+                self.status_kind = Status::Err;
+                return;
+            }
+            total_px = total_px.saturating_add(px);
+        }
+        if total_px > MAX_IMPORT_PIXELS {
+            self.status = format!(
+                "{} suma demasiados píxeles ({} > {}).",
+                path.display(),
+                total_px,
+                MAX_IMPORT_PIXELS
+            );
+            self.status_kind = Status::Err;
+            return;
+        }
         let mut n = self.cfg.custom_entries.len() + 1;
         while assets::find(&self.lib, &format!("custom-{}", n)).is_some() {
             n += 1;
@@ -774,7 +1064,18 @@ impl App {
         };
         self.cfg.custom_entries.push(entry.clone());
         self.lib.entries.push(entry);
-        assets::save_config(&self.cfg);
+        if let Err(e) = assets::try_save_config(&self.cfg) {
+            // Revertir memoria y los PNG ya escritos: importar no puede dejar
+            // una entrada fantasma que apunte a frames inexistentes.
+            self.cfg.custom_entries.pop();
+            self.lib.entries.pop();
+            for p in &wrote {
+                let _ = std::fs::remove_file(p);
+            }
+            self.status = format!("No pude guardar la config: {}", e);
+            self.status_kind = Status::Err;
+            return;
+        }
         self.tex.remove(&id);
         self.status = format!(
             "Importado: {} ({} frame(s)). Ya aparece en la lista.",
@@ -802,19 +1103,29 @@ impl App {
     }
 
     fn start_update_check(&mut self) {
+        self.start_update_check_inner(false);
+    }
+
+    /// auto = true para el chequeo diferido del arranque: no toca el status.
+    fn start_update_check_inner(&mut self, auto: bool) {
         if self.update_rx.is_some() {
             return;
         }
+        self.update_is_auto = auto;
         let (tx, rx) = std::sync::mpsc::channel();
         let ctx = self.ctx.clone();
         std::thread::spawn(move || {
-            let mut cmd = std::process::Command::new("curl.exe");
+            let mut cmd = std::process::Command::new(curl_program());
             cmd.args([
-                "-s",
-                "-m",
+                "--silent",
+                "--show-error",
+                "--fail",
+                "--max-time",
                 "8",
+                "--max-filesize",
+                "200000",
                 "-H",
-                "User-Agent: wow-cursors",
+                &format!("User-Agent: WoW-Cursors/{}", env!("CARGO_PKG_VERSION")),
                 &format!("https://api.github.com/repos/{}/releases/latest", REPO),
             ]);
             #[cfg(windows)]
@@ -824,7 +1135,14 @@ impl App {
                 cmd.creation_flags(CREATE_NO_WINDOW);
             }
             let res = match cmd.output() {
-                Ok(o) => parse_latest_tag(&String::from_utf8_lossy(&o.stdout)),
+                Ok(o) if o.status.success() => {
+                    parse_latest_tag(&String::from_utf8_lossy(&o.stdout))
+                }
+                Ok(o) => Err(format!(
+                    "curl falló (código {}): {}",
+                    o.status.code().unwrap_or(-1),
+                    String::from_utf8_lossy(&o.stderr).trim()
+                )),
                 Err(e) => Err(format!("no pude consultar GitHub: {}", e)),
             };
             let _ = tx.send(res);
@@ -836,24 +1154,39 @@ impl App {
     }
 
     fn poll_update(&mut self) {
+        if let Some(at) = self.auto_check_at {
+            if Instant::now() >= at {
+                self.auto_check_at = None;
+                self.start_update_check_inner(true);
+            }
+        }
         let outcome = self.update_rx.as_ref().map(|rx| rx.try_recv());
         let Some(outcome) = outcome else { return };
+        let auto = self.update_is_auto;
+        self.update_is_auto = false;
         match outcome {
             Ok(Ok(tag)) => {
                 let cur = format!("v{}", env!("CARGO_PKG_VERSION"));
                 if version_is_newer(&tag, &cur) {
                     self.update_available = Some(tag.clone());
-                    self.status = format!("Hay una versión nueva: {} (tenés {}).", tag, cur);
+                    if !auto {
+                        self.status = format!("Hay una versión nueva: {} (tenés {}).", tag, cur);
+                        self.status_kind = Status::Ok;
+                    }
                 } else {
                     self.update_available = None;
-                    self.status = format!("Estás al día ({}).", cur);
+                    if !auto {
+                        self.status = format!("Estás al día ({}).", cur);
+                        self.status_kind = Status::Ok;
+                    }
                 }
-                self.status_kind = Status::Ok;
                 self.update_rx = None;
             }
             Ok(Err(e)) => {
-                self.status = format!("No pude chequear actualizaciones: {}", e);
-                self.status_kind = Status::Idle;
+                if !auto {
+                    self.status = format!("No pude chequear actualizaciones: {}", e);
+                    self.status_kind = Status::Idle;
+                }
                 self.update_rx = None;
             }
             Err(TryRecvError::Disconnected) => {
@@ -895,19 +1228,77 @@ fn export_dir(app: &App, dir: &Path) -> Result<usize, String> {
     Ok(n)
 }
 
+/// Ruta absoluta a curl.exe del sistema. Fallback documentado: si no está en
+/// %SystemRoot%\System32 ni en C:\Windows\System32, se delega en el PATH (el
+/// curl.exe de Git for Windows también sirve).
+fn curl_program() -> std::ffi::OsString {
+    if let Some(root) = std::env::var_os("SystemRoot") {
+        let cand = Path::new(&root).join("System32").join("curl.exe");
+        if cand.is_file() {
+            return cand.into_os_string();
+        }
+    }
+    let hardcoded = Path::new("C:\\Windows\\System32\\curl.exe");
+    if hardcoded.is_file() {
+        return hardcoded.as_os_str().to_os_string();
+    }
+    std::ffi::OsString::from("curl.exe")
+}
+
+const USAGE: &[&str] = &[
+    "  --apply              aplica la configuración actual",
+    "  --restore [--force]  vuelve a tu esquema de Windows (--force si no hay backup)",
+    "  --list               muestra rol -> cursor asignado y estado",
+    "  --export <carpeta>   escribe los .cur/.ani sin tocar el registro",
+    "  --version            muestra la versión",
+    "  --help               muestra esta ayuda",
+];
+
+fn print_usage() {
+    for line in USAGE {
+        println!("{}", line);
+    }
+}
+
 fn main() -> eframe::Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    if let Some(code) = run_cli(&args) {
-        std::process::exit(code);
+    if !args.is_empty() {
+        match run_cli(&args) {
+            Some(code) => std::process::exit(code),
+            None => {
+                // Nunca abrir la GUI por un argumento mal escrito: scripts y
+                // lanzadores necesitan un código de salida estable.
+                eprintln!("uso: wow-cursors.exe [comando]");
+                eprintln!("argumento desconocido: {}", args[0]);
+                for line in USAGE {
+                    eprintln!("{}", line);
+                }
+                std::process::exit(2);
+            }
+        }
     }
 
     // Modo GUI: si se abrio desde el Explorador, ocultar la consola que Windows
     // le asigna a un .exe de subsystem consola.
     winsys::hide_console_if_gui();
+    // Red de seguridad si el exe corre sin manifest: DPI por monitor.
+    winsys::make_dpi_aware();
+
+    // Tamaño inicial en puntos lógicos: que entre en pantallas chicas (1366x768
+    // con 125% de escala) sin que Windows recorte la ventana.
+    let dpi = winsys::system_dpi().max(96) as f32;
+    let scale = dpi / 96.0;
+    let (work_w, work_h) = winsys::work_area()
+        .map(|(w, h)| (w as f32 / scale, h as f32 / scale))
+        .unwrap_or((1280.0, 800.0));
+    let inner_w = 1280.0_f32.min(work_w - 48.0).max(860.0);
+    let inner_h = 800.0_f32.min(work_h - 48.0).max(540.0);
+    let min_w = 960.0_f32.min(inner_w).max(860.0);
+    let min_h = 640.0_f32.min(inner_h).max(540.0);
 
     let mut vb = egui::ViewportBuilder::default()
-        .with_inner_size([1280.0, 800.0])
-        .with_min_inner_size([960.0, 640.0])
+        .with_inner_size([inner_w, inner_h])
+        .with_min_inner_size([min_w, min_h])
         .with_title("WoW Cursors");
     if let Ok(img) = image::load_from_memory(include_bytes!("../app-icon.png")) {
         let img = img.to_rgba8();
@@ -921,6 +1312,9 @@ fn main() -> eframe::Result<()> {
     let options = eframe::NativeOptions {
         viewport: vb,
         centered: true,
+        // La app trae sus propias fuentes (default_fonts); no depender de las
+        // del sistema evita diferencias de métricas entre máquinas.
+        system_font_fallback: false,
         ..Default::default()
     };
     eframe::run_native(
@@ -966,12 +1360,14 @@ fn run_cli(args: &[String]) -> Option<i32> {
             Some(if app.status_kind == Status::Ok { 0 } else { 1 })
         }
         "--list" => {
-            let mut app = App::build_app();
+            let app = App::build_app();
             if !integrity_errors(&app.lib).is_empty() {
                 eprintln!("AVISO: la librería tiene problemas; igual muestro lo que hay.");
             }
-            app.refresh_installed();
-            println!("{:<12} {:<26} {}", "ROL", "CURSOR ASIGNADO", "ESTADO");
+            for w in &app.warnings {
+                eprintln!("AVISO: {}", w);
+            }
+            println!("{:<12} {:<26} ESTADO", "ROL", "CURSOR ASIGNADO");
             for r in &app.lib.roles {
                 let cur = app.cfg.assign.get(&r.id).cloned().unwrap_or_default();
                 let (chip, _) = app.role_status(&r.id);
@@ -1008,11 +1404,7 @@ fn run_cli(args: &[String]) -> Option<i32> {
         "--help" | "-h" => {
             println!("WoW Cursors v{}", env!("CARGO_PKG_VERSION"));
             println!("  (sin argumentos)     abre la app");
-            println!("  --apply              aplica la configuración actual");
-            println!("  --restore [--force]  vuelve a tu esquema de Windows");
-            println!("  --list               muestra rol -> cursor asignado y estado");
-            println!("  --export <carpeta>   escribe los .cur/.ani sin tocar el registro");
-            println!("  --version            muestra la versión");
+            print_usage();
             Some(0)
         }
         _ => None,
