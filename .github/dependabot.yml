@@ -15,3 +15,9 @@ updates:
       - "ci"
       - "dependencias"
     open-pull-requests-limit: 5
+    # Un solo PR por semana con todos los bumps de actions: menos ruido y un
+    # unico run de CI que valida el conjunto (antes eran 3 PRs encadenados).
+    groups:
+      github-actions:
+        patterns:
+          - "*"
